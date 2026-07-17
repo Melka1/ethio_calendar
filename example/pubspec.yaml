@@ -1,0 +1,19 @@
+name: ethio_greg_dual_calendar_example
+description: Demonstrates live calendar/language switching with ethio_greg_dual_calendar.
+publish_to: "none"
+version: 0.1.0
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+  ethio_greg_dual_calendar:
+    path: ../
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true

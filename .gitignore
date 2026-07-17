@@ -1,0 +1,20 @@
+# Dart / Flutter tooling
+.dart_tool/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# Packages don't commit their lockfile
+pubspec.lock
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# macOS
+.DS_Store
+
+# Kept local, not pushed to the remote repo
+CHANGELOG.md
+README.md

@@ -1,0 +1,20 @@
+name: ethio_greg_dual_calendar
+description: >-
+  Dual-calendar dates for Flutter: render dates and full calendar UIs in either
+  the Gregorian or the Ethiopian (Amete Mihret) calendar, localized in English,
+  Amharic, and Afaan Oromoo.
+version: 0.1.0
+repository: https://github.com/melka1/ethio_greg_dual_calendar
+
+environment:
+  sdk: ^3.5.0
+  flutter: ">=3.24.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_lints: ^5.0.0
+  flutter_test:
+    sdk: flutter
