@@ -4,7 +4,7 @@ description: >-
   the Gregorian or the Ethiopian (Amete Mihret) calendar, localized in English,
   Amharic, and Afaan Oromoo.
 version: 0.1.0
-repository: https://github.com/melka1/ethio_greg_dual_calendar
+repository: https://github.com/melka1/ethio_calendar
 
 environment:
   sdk: ^3.5.0
