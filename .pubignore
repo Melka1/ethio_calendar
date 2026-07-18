@@ -5,6 +5,7 @@
 # pub.dev requires. Everything git-ignored that should also stay out of the
 # package is repeated below.
 
+docs/
 .dart_tool/
 build/
 .flutter-plugins
