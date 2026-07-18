@@ -1,7 +1,8 @@
 # Holidays — implementation plan
 
-Status: **design, not yet implemented.** Phase 0 (open questions) must close before
-any code lands, because the unresolved items change stored data, not just plumbing.
+Status: **design, not yet implemented.** The original Phase 0 blockers have since been
+resolved by research (see Open questions); the remaining items are dataset rows and
+translations, and do not gate the engine work.
 
 ## Goal
 
@@ -56,21 +57,36 @@ awkward cases with no special-casing:
 `CustomRule` is the escape hatch, and it is first-class rather than an afterthought —
 it is what lets a user express anything we did not anticipate without forking.
 
-### 2. Why `FixedEthiopian` is not optional
+### 2. The statutory date and the liturgical date are not the same thing
+
+This is the subtlest part of the domain, and getting it backwards is easy.
 
 Verified by running the repo's own converter ([ethiopian_date.dart](../lib/src/ethiopian_date.dart),
-epoch `1723856`). Ethiopian-fixed dates drift against Gregorian in **two distinct
-patterns**:
+epoch `1723856`): Ethiopian-fixed dates drift against Gregorian in **two distinct
+patterns** — dates **before** Gregorian Feb 29 (Meskerem–Tir) shift to the later
+Gregorian day for **two consecutive** EC years, while dates **after** Feb 29
+(Yekatit–Ginbot) shift for only **one year in four**, because the Gregorian leap day
+absorbs the offset.
 
-- Dates **before** Gregorian Feb 29 (Meskerem–Tir) shift to the later Gregorian day for
-  **two consecutive** EC years — the leap year and the one after.
-- Dates **after** Feb 29 (Yekatit–Ginbot) shift for only **one year in four**, because
-  the Gregorian leap day absorbs the offset.
+The tempting conclusion is "so store Genna as Tahsas 29, never as Jan 7." **That is
+wrong for the public holiday.** Proclamation 1334/2024 Art. 6 fixes Christmas to
+January 7 *"notwithstanding a change of date in a leap year"* — the statute anticipates
+the drift and explicitly overrides it. Every statutory holiday in the proclamation is
+enumerated as a **fixed Gregorian date**. Offices close on Jan 7 whatever the Ethiopian
+calendar says.
 
-So storing "Genna = January 7" is wrong in a substantial fraction of years; storing
-`Tahsas 29` is always right. Conversely, Miyazia 23 lands on May 2 in EC2016 and EC2020,
-while Labour Day is universally May 1 — proving Labour Day **must** be `FixedGregorian`.
-Rule type is therefore a real modeling decision per holiday, not a formality.
+So the package needs **both rule types, for different things**:
+
+| | Rule | Example |
+|---|---|---|
+| Statutory public holiday — when offices close | `FixedGregorian` | Genna = Jan 7, always |
+| Liturgical / cultural observance — when it is actually celebrated | `FixedEthiopian` | Tahsas 29; Demera = Meskerem 16 |
+
+These **diverge in roughly one year in four**, and that divergence is real, not a bug to
+paper over. A holiday model that can only express one of them is wrong for the other.
+Note also the independent confirmation from the other direction: Miyazia 23 lands on
+May 2 in EC2016 and EC2020 while Labour Day is universally May 1 — so Labour Day is
+`FixedGregorian` too, provable by arithmetic alone.
 
 ### 3. Holiday model
 
@@ -171,11 +187,39 @@ proof of identity — cross-check a Bahre Hasab implementation against Meeus's J
 algorithm across 1900–2100 before asserting equivalence in code. 2025 (Western and
 Orthodox Easter coincide on Apr 20) is a good edge case.
 
-**Proclamation 1334/2024** — religious, institutions closed: Meskel, Genna, Timkat,
-Siklet, Fasika, Mawlid, Eid al-Fitr, Eid al-Adha. National, closed: Enkutatash, Adwa,
-Workers' Day, Patriots' Day. Memorial, institutions **open**: Martyrs' Day (Feb 20),
-Nations & Nationalities Day (Dec 9). Demera and Ketera are culturally major but are
-**not** statutory — carry as observances with `isWorkFree: false`.
+### Proclamation No. 1334/2024 — the authoritative list
+
+Passed 11 Jun 2024, in force 14 Aug 2024. Art. 19 repeals Proc. 16/1975 as amended
+(the statutory text cites **29/1995**; secondary commentary says 29/1996 — an E.C./G.C.
+artifact, prefer the statute). Any list built on the older proclamations is out of date.
+
+**12 non-working public holidays.** National (Art. 4): Enkutatash Sep 11, Adwa Mar 2,
+Workers' Day May 1, Patriots' Day May 5. Religious (Art. 6): Meskel Sep 27, Genna Jan 7,
+Timkat Jan 19, Siklet, Fasika, Eid al-Fitr, Eid al-Adha, Mawlid. Institutions close and
+these are salaried; essential services (health, utilities, security, transport) continue.
+
+**Memorial holidays — institutions stay OPEN (Art. 5):** Martyrs' Day Feb 20, and
+Ethiopian National Unity Day Dec 9 (the renamed Nations & Nationalities Day). This is
+the trap: legally named holidays that are not days off. It is why `isWorkFree` must be
+its own field.
+
+**Not in the law at all:** Ginbot 20 / Downfall of the Derg. Wikipedia, officeholidays
+and timeanddate all still list May 28 — they are wrong. Pre-2024 legal commentary
+already noted it "has been celebrated unofficially but lacks legal proclamation."
+
+**No regional delegation.** The proclamation applies throughout Ethiopia and contains no
+article empowering regional states to declare holidays. So Irreecha (Oromia),
+Ashenda/Shadey (Tigray/Amhara), and Fichee-Chambalaalla (Sidama, UNESCO-inscribed) have
+no federal statutory basis — ship them as regionally-scoped observances with
+`isWorkFree: false`, which is exactly what the `regions` field is for. Demera, Ketera and
+Buhe likewise: culturally major, not statutory.
+
+> Sourcing caveat: the Negarit Gazeta scan is glyph-encoded Amharic with no ToUnicode
+> map, so article text could not be checked against the primary PDF. The detail above
+> rests on the metaappz English transcription corroborated by two independent law-firm
+> summaries. **ethiopianlaw.com is unreliable** — it contradicts the statute on three
+> points (Patriots' Day as Apr 6, includes Derg Downfall, calls Dec 8 "Constitution
+> Day"). Do not use it.
 
 ### Islamic holidays — do not compute them
 
@@ -222,26 +266,35 @@ must not present a computed Islamic date as authoritative.
 
 ---
 
-## Open questions — must close before coding
+## Open questions
 
-These change stored data, so they gate Phase 1.
+**Resolved during research** — all four original blockers are now answered:
 
-1. **Genna: Tahsas 28 or 29?** Drives Jan 7 vs Jan 8. Our converter puts Tahsas 29 in
-   EC2016 at Jan 8, yet the proclamation and common practice say Jan 7 — which suggests
-   Genna may be Tahsas 28. Unresolved and directly user-visible.
-2. **Are the civil holidays Ethiopian-fixed or Gregorian-fixed?** 1334/2024 enumerates
-   *Gregorian* dates (Adwa = Mar 2), but Yekatit 23 is Mar 3 in ~1 year in 4. Which does
-   the government actually observe in those years? Highest-value open question.
-3. **Is Ginbot 20 (Downfall of the Derg) still official?** It does not appear in the
-   1334/2024 list we recovered. Needs confirming against the primary text.
-4. **Amharic / Ge'ez holiday strings.** None are written yet — deliberately. Unverified
-   Ge'ez rendered in a UI is worse than an English fallback. Needs a native speaker,
-   same caveat the repo already carries for Tigrinya.
-5. *(Minor, does not gate Phase 1.)* **Mawlid 2025** — EBC (state media) gives Thu Sep 4;
-   Office Holidays gives Fri Sep 5. EBC is weighted higher and fits the Umm al-Qura
-   pattern, but this single row of the seed table is less certain than the rest.
+- **Statutory holidays are Gregorian-fixed.** Art. 6 pins Jan 7 *"notwithstanding a
+  change of date in a leap year."* The "Tahsas 28 or 29?" question is moot for the public
+  holiday; it matters only for the liturgical date, modeled separately (§2).
+- **Ginbot 20 is not a legal holiday.** Absent from 1334/2024; the aggregators are wrong.
+- **Arafa is 10 Dhu al-Hijja, not 9.** The name is vernacular, not a date rule.
+- **Nations & Nationalities Day** is renamed National Unity Day, statutory date **Dec 9**,
+  and is a **working** day. The "Nov 29" figure was simply wrong.
 
-**Resolved during research:** Arafa is 10 Dhu al-Hijja, not 9 — see above.
+### Still open — none of these block Phase 1
+
+1. **Dec 8 vs Dec 9, and how to represent it.** The statute says Dec 9, but the House of
+   Federation and ENA consistently *celebrate* on Dec 8 — and Hidar 29 maps to Dec 8 in
+   common years, Dec 9 the year before an EC leap year. Statutory and observed dates
+   genuinely diverge. Decide whether to ship one, the other, or both under one id.
+2. **Amharic / Ge'ez strings — sourced, not native-reviewed.** Candidates now exist from
+   am.wikipedia, EOTC diocese sites and ENA, which beats writing them from memory, but
+   they need a native speaker before shipping — the same caveat the repo already carries
+   for Tigrinya. Known orthographic risk areas, all variants in circulation: ታኅሣሥ, ጳጉሜ,
+   ሚያዝያ, ትንሣኤ, ሆሣዕና, and the Arabic-derived Eid names (ዒድ vs ኢድ). Policy: prefer the
+   liturgically/officially standard form, accept alternates as aliases. Note the repo's
+   existing month names came from a production app — **do not** rewrite them from this
+   research.
+3. **Mawlid 2025 seed row.** EBC (state media) gives Thu Sep 4; Office Holidays gives Fri
+   Sep 5. EBC is weighted higher and fits the Umm al-Qura pattern, but this single row is
+   less certain than the rest of the table.
 
 ---
 
@@ -249,7 +302,7 @@ These change stored data, so they gate Phase 1.
 
 | Phase | Work | Gate |
 |---|---|---|
-| 0 | Close open questions above; primary-source the proclamation text | Blocks all coding |
+| 0 | ~~Close blockers~~ **done** — 1334/2024 sourced, rule types settled | Cleared |
 | 1 | Core model, sealed rules, `FixedGregorian` + `FixedEthiopian`, resolver + cache | Golden tests incl. leap-year drift |
 | 2 | Bahre Hasab (Nineveh anchor) + movable feasts | Cross-check vs `abushakir` 1900–2100 |
 | 3 | Hijri: **announced-date table as source of truth** (2023–26 seeded), Umm al-Qura fallback, `isEstimated` on computed dates | Table rows cite primary reporting |
@@ -284,6 +337,13 @@ These change stored data, so they gate Phase 1.
   [EBC 2025 Mawlid](https://www.ebc.et/english/Home/NewsDetails?NewsId=1187) ·
   [Borkena 2026 Fitr](https://borkena.com/2026/03/20/ethiopia-eid-al-fitr-the-1447th-eid-al-fitr-celebrated-across-ethiopia/)
 - [Public holidays in Ethiopia](https://en.wikipedia.org/wiki/Public_holidays_in_Ethiopia)
+  (**lists Ginbot 20 — wrong, not in 1334/2024**)
+- [Ministry of Justice — Proclamation 1334/2024](https://justice.gov.et/en/law/proclamation-to-determine-public-holidays-and-celebration-of-public-holidays/) ·
+  [Negarit Gazeta stamped PDF](https://lawethiopiacomment.wordpress.com/wp-content/uploads/2024/08/public-holiday-stamped.pdf) ·
+  [Chilot on Ginbot 20's lack of legal basis](https://chilot.wordpress.com/2021/07/08/public-holidays-entitlement-and-pay/)
+- Amharic names: [ከተራ — EOTC Mahibere Kidusan](https://eotcmk.org/a/%E1%8A%A8%E1%89%B0%E1%88%AB-%E1%88%9D%E1%8A%95%E1%8B%B5%E1%8A%95-%E1%8A%90%E1%8B%8D/) ·
+  [በዓለ ሆሣዕና — EOTC Addis Ababa Diocese](https://addisababa.eotc.org.et/am/%E1%89%A0%E1%8B%93%E1%88%88-%E1%88%86%E1%88%A3%E1%8B%95%E1%8A%93-3/) ·
+  [ENA National Unity Day](https://www.ena.et/web/eng/w/eng_5589621)
 - Prior art: [python-holidays](https://github.com/vacanza/holidays/) ·
   [date-holidays](https://github.com/commenthol/date-holidays) ·
   [Nager.Date](https://github.com/nager/Nager.Date) ·
