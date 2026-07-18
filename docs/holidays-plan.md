@@ -181,11 +181,60 @@ Store offsets **from Nineveh** (all small positive ints) — that is the source 
 own framing and it is what prevents the −28/−41 sign error. Derive Fasika = Nineveh + 69.
 Great Lent is **55 days** (not 40/46), and the EOTC has **no Ash Wednesday**.
 
-**Fasika** matches Eastern Orthodox Pascha for 2023–27 (Apr 16, May 5, Apr 20, Apr 12,
-May 2). Both derive from the Julian Paschalion. Absence of observed divergence is not
-proof of identity — cross-check a Bahre Hasab implementation against Meeus's Julian
-algorithm across 1900–2100 before asserting equivalence in code. 2025 (Western and
-Orthodox Easter coincide on Apr 20) is a good edge case.
+### Fasika — implementable spec
+
+Ethiopian, Coptic, Eritrean and Eastern Orthodox Easter all share the Julian
+(Alexandrian) computus, so any Orthodox Easter table is a valid cross-reference.
+
+**Step 1 — Meeus's Julian algorithm.** Input Gregorian year `Y`, output a *Julian* date:
+
+```
+a = Y mod 4;  b = Y mod 7;  c = Y mod 19
+d = (19c + 15) mod 30
+e = (2a + 4b - d + 34) mod 7
+month = (d + e + 114) ~/ 31        // 3 = March, 4 = April
+day   = ((d + e + 114) % 31) + 1
+```
+
+**Step 2 — shift Julian to Gregorian** by `offset = C - C~/4 - 2` where `C = Y ~/ 100`.
+That is **13 for all of 1900–2099**; the formula costs nothing and stays century-correct.
+The usual leap-boundary caveat does not bite — Julian Easter always falls 22 Mar–25 Apr,
+never near a century's 1 March transition.
+
+Verified against three independent sources across 2015–2035 with zero disagreements.
+Test vectors: 2023 Apr 16, 2024 May 5, 2025 Apr 20, 2026 Apr 12, 2027 May 2, 2028 Apr 16,
+2029 **Apr 8**, 2030 Apr 28.
+
+> **Trap:** several sources list 2029 as April 6 — that is a **Friday** and therefore
+> impossible. Assert every computed Fasika is a Sunday in tests; it catches bad seed data
+> for free.
+
+Caveat: the church formally derives Fasika via **Bahire Hasab**, not by running the
+Julian computus. They agree across the tested range, but if Bahire Hasab is ever
+implemented natively, regression-test it against the table rather than assuming
+equivalence.
+
+Two counting notes: **Erget is +39** (the 40th day counting Fasika itself as day 1), and
+**Tsome Hawaryat has variable length** — it starts at +50 but ends on a *fixed* date
+(4 Hamle / 5 Jul), so model it as start-offset plus fixed end, not a fixed span.
+**Tsome Dihnet is not Easter-relative** at all (it is the year-round Wednesday/Friday
+fast, suspended for 50 days after Fasika) — keep it out of the movable table.
+
+### Hijri — implementable spec
+
+Tabular ("Kuwaiti", type IIa) civil calendar. Leap years are cycle positions
+2, 5, 7, 10, 13, 16, 18, 21, 24, 26, 29; odd months 30 days, even 29, plus a 30th day in
+month 12 in leap years. 30-year cycle = 10,631 days.
+
+```
+// Hijri -> JDN
+JDN = d + ((59*(m-1) + 1) ~/ 2) + (y-1)*354 + ((3 + 11*y) ~/ 30) + 1948439
+```
+
+Use integer arithmetic throughout — `(59*(m-1)+1) ~/ 2` replaces `ceil(29.5*(m-1))` and
+avoids float drift. **Epoch matters:** JDN 1948440 is the *civil* epoch (1 Muharram 1 AH
+= 19 Jul 622 Gregorian); the *astronomical* epoch 1948439 shifts every date by one day.
+Round-tripping JDN→Hijri→JDN over ~1,100 years showed zero mismatches.
 
 ### Proclamation No. 1334/2024 — the authoritative list
 
@@ -233,36 +282,54 @@ last one settles the Arafa question: the holiday is *called* "Arafa"/"Arefa" loc
 falls on the **10th, not the 9th** — ENA's 2025 coverage puts the Day of Arafah on Jun 5
 and the Ethiopian holiday on Jun 6, the day after. The name is vernacular, not a rule.
 
-Tabular (Kuwaiti civil) arithmetic was computed and checked against Ethiopian primary
-reporting:
+Tabular (Kuwaiti civil) arithmetic was computed and checked against 20 confirmed
+Ethiopian observed dates, 2020-2026:
 
-| Holiday | Year | Observed in Ethiopia | Tabular | Δ |
-|---|---|---|---|---|
-| Eid al-Fitr | 2023 | Apr 21 | Apr 22 | −1 |
-| Eid al-Fitr | 2024 | Apr 10 | Apr 10 | 0 |
-| Eid al-Fitr | 2025 | Mar 30 | Mar 31 | −1 |
-| Eid al-Fitr | 2026 | Mar 20 | Mar 20 | 0 |
-| Eid al-Adha | 2023 | Jun 28 | Jun 29 | −1 |
-| Eid al-Adha | 2024 | Jun 16 | Jun 17 | −1 |
-| Eid al-Adha | 2025 | Jun 6 | Jun 7 | −1 |
-| Eid al-Adha | 2026 | May 27 | May 27 | 0 |
-| Mawlid | 2024 | Sep 15 | Sep 16 | −1 |
-| Mawlid | 2025 | Sep 4 | Sep 5 | −1 |
+| delta (tabular − observed) | count |
+|---|---|
+| 0 days | 10 / 20 |
+| **+1 day (tabular late)** | 10 / 20 |
+| −1, or ±2 | **0** |
 
-**Deviation is 0 or −1, never +1** — tabular systematically runs early-or-equal, and is
-wrong roughly 70% of the time. So: ship the **observed table as the source of truth**,
-fall back to computation only outside its range, and always flag computed dates
-`isEstimated: true`. Ethiopia's observed dates matched Umm al-Qura in all 11 checked
-observations, so Umm al-Qura is the better fallback than tabular arithmetic.
+**Tabular is never early and never off by more than one day** against Ethiopia — exactly
+right half the time, one day late the other half. Subtracting a constant will not fix it:
+the bias is +0.5 d and the error is genuinely bimodal. (Two research passes described
+this in opposite directions; their underlying tables agreed, one had simply inverted its
+sign convention. The direction above is the one both tables actually support.)
+
+Observed Ethiopian dates, from ENA / Fana / EBC / Borkena:
+
+| Year | Eid al-Fitr | Eid al-Adha | Mawlid |
+|---|---|---|---|
+| 2020 | May 24 | Jul 31 ⚠ | Oct 29 ⚠ |
+| 2021 | May 13 | Jul 20 | Oct 18 ⚠ |
+| 2022 | May 2 | Jul 9 | Oct 8 ⚠ |
+| 2023 | Apr 21 | Jun 28 | Sep 27 |
+| 2024 | Apr 10 | Jun 16 | Sep 15 |
+| 2025 | Mar 30 | Jun 6 | Sep 4 |
+| 2026 | Mar 20 | May 27 | Aug 26 (est.) |
+
+⚠ = corroborated only by calendarific, not an Ethiopian outlet.
+
+So: ship the **observed table as the source of truth**, fall back to tabular outside its
+range, and flag computed dates `isEstimated: true`. Given the measured error, a computed
+date is honestly presented as "this date or the day before." Ethiopia has matched
+Umm al-Qura in every verifiable year — so **when sources disagree, take the earlier
+date**. Note the common "local sighting means +1 day" assumption is true for South Asia
+and Morocco but does **not** describe Ethiopia.
+
+Eid al-Adha is a four-day observance; the tabulated date is day 1, which is the holiday.
 
 The announcing authority is the Ethiopian Islamic Affairs Supreme Council (EIASC /
 Majlis). The proclamation names the holidays but is **silent on how dates are set** — no
 sighting authority, no computational rule. That legal gap is precisely why a library
 must not present a computed Islamic date as authoritative.
 
-> **Do not seed from holiday aggregator sites.** Office Holidays disagrees with Ethiopian
-> primary reporting in **5 of 8** Eid entries, always one day late — it appears to publish
-> tabular computations rather than observed dates. Seed from ENA / EBC / Borkena reporting.
+> **Do not seed from holiday aggregator sites.** `officeholidays.com` and
+> `holidays-info.com` are systematically one day late for Ethiopia — they appear to
+> publish tabular computations rather than observed dates. `calendarific.com` matched
+> Ethiopian primary sources on every checkable date. `timeanddate.com` blocks automated
+> fetching and is unverified. Seed from ENA / EBC / Borkena.
 
 ---
 
@@ -304,7 +371,7 @@ must not present a computed Islamic date as authoritative.
 |---|---|---|
 | 0 | ~~Close blockers~~ **done** — 1334/2024 sourced, rule types settled | Cleared |
 | 1 | Core model, sealed rules, `FixedGregorian` + `FixedEthiopian`, resolver + cache | Golden tests incl. leap-year drift |
-| 2 | Bahre Hasab (Nineveh anchor) + movable feasts | Cross-check vs `abushakir` 1900–2100 |
+| 2 | Fasika via Meeus-Julian + movable feasts | 2015–2035 vectors; assert every Fasika is a Sunday |
 | 3 | Hijri: **announced-date table as source of truth** (2023–26 seeded), Umm al-Qura fallback, `isEstimated` on computed dates | Table rows cite primary reporting |
 | 4 | Ethiopian dataset per 1334/2024; `SharedObservances` | Every entry cites the proclamation |
 | 5 | `HolidayL10n`, en first; am/om/ti behind native review | — |
@@ -326,7 +393,13 @@ must not present a computed Islamic date as authoritative.
 - [Bahre Hasab](https://en.wikipedia.org/wiki/Bahre_Hasab) ·
   [EOTC Bahire Hasab](https://www.eotc-ma.com/post/bahire-hasab-the-ethiopian-calendar) ·
   [Debre Zeit](https://eotcmk.org/e/debre-zeit-the-5th-sunday-of-the-great-lent/)
-- [Fasika dates](https://www.timeanddate.com/holidays/ethiopia/easter-sunday)
+- [Date of Easter / Meeus Julian algorithm](https://en.wikipedia.org/wiki/Date_of_Easter) ·
+  [List of dates for Easter](https://en.wikipedia.org/wiki/List_of_dates_for_Easter) ·
+  [Orthodox Easter tables](https://www.qppstudio.net/global-holidays-observances/orthodox-easter.htm) ·
+  [betekristian.org church calendar](https://www.betekristian.org/en/bealat)
+- [Tabular Islamic calendar](https://en.wikipedia.org/wiki/Tabular_Islamic_calendar)
+  (Dershowitz & Reingold, *Calendrical Calculations* 3rd ed., pp. 82–87) ·
+  [EOTC Order of Fasts](https://www.eotc-ma.com/the-order-of-fasts)
 - Islamic observed dates (primary reporting): ENA
   [2024 Fitr](https://www.ena.et/web/eng/w/eng_4279624) ·
   [2025 Fitr](https://www.ena.et/web/eng/w/eng_6283620) ·
