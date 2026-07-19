@@ -29,9 +29,14 @@ class CalendarSelector extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          l10n.calendar,
-          style: Theme.of(context).textTheme.bodyLarge,
+        // The dropdown sizes itself to its widest option, so the label takes
+        // what is left rather than its natural width — otherwise a locale with
+        // long strings (Afaan Oromoo) overflows the row on a phone.
+        Expanded(
+          child: Text(
+            l10n.calendar,
+            style: Theme.of(context).textTheme.bodyLarge,
+          ),
         ),
         DropdownButton<CalendarSystem>(
           value: value,
