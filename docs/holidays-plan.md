@@ -1,8 +1,8 @@
 # Holidays — implementation plan
 
-Status: **Phases 0-6 complete.** Holidays resolve, carry Ethiopia's dataset, and render
-in `MonthCalendar`. What remains is the small shared/global observance set and docs
-(Phase 7). Native review of the Amharic strings is still outstanding.
+Status: **complete.** All phases implemented and tested. The one outstanding item is
+native-speaker review of the Amharic holiday names, which should happen before a
+release advertising holiday support.
 
 ## Goal
 
@@ -375,7 +375,7 @@ must not present a computed Islamic date as authoritative.
 | 4 | ~~Ethiopian dataset per 1334/2024~~ **done**; `SharedObservances` still pending | Counts and dates pinned |
 | 5 | ~~Localization~~ **done differently** — names live inline on `Holiday`; `CalendarL10n.languageCode` added to resolve them | — |
 | 6 | ~~Widget: styles, builder, resolution order~~ **done** | Holidays opt-in; defaults unchanged |
-| 7 | Docs, example app, CHANGELOG | — |
+| 7 | ~~Shared observances, README, CHANGELOG~~ **done** | Publish dry-run clean |
 
 ## Risks
 

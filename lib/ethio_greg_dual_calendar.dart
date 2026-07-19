@@ -23,6 +23,7 @@ export 'src/holidays/hijri_date.dart';
 export 'src/holidays/holiday.dart';
 export 'src/holidays/holiday_calendar.dart';
 export 'src/holidays/holiday_rule.dart';
+export 'src/holidays/shared_observances.dart';
 export 'src/l10n/calendar_l10n.dart';
 export 'src/scope.dart';
 export 'src/types.dart';
