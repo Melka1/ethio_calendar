@@ -1,5 +1,6 @@
 import 'package:ethio_greg_dual_calendar/src/ethiopian_date.dart';
 import 'package:ethio_greg_dual_calendar/src/holidays/bahire_hasab.dart';
+import 'package:ethio_greg_dual_calendar/src/holidays/hijri_date.dart';
 
 /// When a holiday falls, as a rule that can be resolved for any year.
 ///
@@ -27,6 +28,15 @@ sealed class HolidayRule {
   /// Returns an empty list when the rule does not occur that year. Dates are
   /// at midnight local time.
   List<DateTime> datesIn(int gregorianYear);
+
+  /// Whether this rule's dates for [gregorianYear] are computed rather than
+  /// confirmed.
+  ///
+  /// Estimation is a property of the *year*, not of the holiday: a moon-sighted
+  /// Eid is confirmed for years already announced and provisional for the rest,
+  /// so a fixed flag on the holiday could not state it. [HolidayCalendar]
+  /// consults this and marks the resolved [Holiday.isEstimated] accordingly.
+  bool isEstimatedIn(int gregorianYear) => false;
 }
 
 /// A fixed date in the Gregorian calendar, e.g. Labour Day on 1 May.
@@ -190,6 +200,70 @@ class EthiopianMovableFeast extends HolidayRule {
 
   @override
   int get hashCode => feast.hashCode;
+}
+
+/// A fixed date in the Hijri calendar, e.g. Eid al-Fitr on 1 Shawwal.
+///
+/// Resolution prefers [announced] — confirmed dates keyed by Gregorian year —
+/// and falls back to tabular arithmetic ([HijriDate]) for years not in it,
+/// marking those estimated. That ordering matters: Ethiopia's Islamic holidays
+/// are set by crescent sighting, so no computation is authoritative, and the
+/// tabular result is one day late about half the time.
+///
+/// A Hijri date can fall **twice** in one Gregorian year — the lunar year is
+/// roughly 354 days — which is why rules return a list.
+class FixedHijri extends HolidayRule {
+  /// Creates a rule for [month] (1–12) and [day] of the Hijri calendar,
+  /// optionally overridden by [announced] dates as `(month, day)` per
+  /// Gregorian year.
+  const FixedHijri(
+    this.month,
+    this.day, {
+    this.announced = const {},
+  })  : assert(month >= 1 && month <= 12, 'month must be 1-12'),
+        assert(day >= 1 && day <= 30, 'day must be 1-30');
+
+  /// Hijri month, 1–12.
+  final int month;
+
+  /// Day of the month.
+  final int day;
+
+  /// Confirmed Gregorian `(month, day)` by Gregorian year, taking precedence
+  /// over computation.
+  final Map<int, (int month, int day)> announced;
+
+  @override
+  List<DateTime> datesIn(int gregorianYear) {
+    final confirmed = announced[gregorianYear];
+    if (confirmed != null) {
+      return [DateTime(gregorianYear, confirmed.$1, confirmed.$2)];
+    }
+
+    // Walk the Hijri years overlapping this Gregorian year, so an occurrence
+    // at either end — or both — is found without assuming how many there are.
+    final first = HijriDate.fromGregorian(DateTime(gregorianYear)).year;
+    final last =
+        HijriDate.fromGregorian(DateTime(gregorianYear, 12, 31)).year;
+
+    final dates = <DateTime>[];
+    for (var year = first; year <= last; year++) {
+      final date = HijriDate.toGregorian(year, month, day);
+      if (date.year == gregorianYear) dates.add(date);
+    }
+    return dates;
+  }
+
+  @override
+  bool isEstimatedIn(int gregorianYear) =>
+      !announced.containsKey(gregorianYear);
+
+  @override
+  bool operator ==(Object other) =>
+      other is FixedHijri && other.month == month && other.day == day;
+
+  @override
+  int get hashCode => Object.hash(month, day);
 }
 
 /// An arbitrary rule, for anything the built-in types do not express.

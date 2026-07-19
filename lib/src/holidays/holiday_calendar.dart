@@ -34,11 +34,21 @@ class HolidayCalendar {
     return _byYear.putIfAbsent(year, () {
       final days = <int, List<Holiday>>{};
       for (final holiday in holidays) {
-        for (final date in holiday.datesIn(year)) {
+        final dates = holiday.datesIn(year);
+        if (dates.isEmpty) continue;
+
+        // Estimation depends on the year, not the holiday — an announced Eid
+        // is confirmed, the same Eid two years out is not — so the resolved
+        // holiday carries the flag for the year it was resolved in.
+        final resolved = !holiday.isEstimated && holiday.rule.isEstimatedIn(year)
+            ? holiday.copyWith(isEstimated: true)
+            : holiday;
+
+        for (final date in dates) {
           // Discard anything landing outside the year being resolved, so a
           // misbehaving CustomRule cannot file dates under the wrong year.
           if (date.year != year) continue;
-          (days[_key(date.year, date.month, date.day)] ??= []).add(holiday);
+          (days[_key(date.year, date.month, date.day)] ??= []).add(resolved);
         }
       }
       return days;

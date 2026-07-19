@@ -1,3 +1,5 @@
+import 'package:ethio_greg_dual_calendar/src/julian_day.dart';
+
 /// Gregorian ↔ Ethiopian (Amete Mihret) calendar conversion.
 ///
 /// The Ethiopian calendar has 13 months: twelve of 30 days plus Pagumē, a
@@ -16,7 +18,7 @@ class EthiopianDate {
 
   /// Converts a Gregorian [date] (only the calendar day is used, time ignored).
   factory EthiopianDate.fromGregorian(DateTime date) {
-    final jdn = _gregorianToJdn(date.year, date.month, date.day);
+    final jdn = gregorianToJdn(date.year, date.month, date.day);
     final r = (jdn - _epoch) % 1461;
     final n = (r % 365) + 365 * (r ~/ 1460);
     return EthiopianDate(
@@ -47,33 +49,6 @@ class EthiopianDate {
   /// round-trips with zero error across 1900–2100.
   static DateTime toGregorian(int year, int month, int day) {
     final n = 30 * (month - 1) + (day - 1);
-    return _jdnToGregorian(_epoch + 365 * year + (year ~/ 4) + n);
-  }
-
-  static DateTime _jdnToGregorian(int jdn) {
-    final a = jdn + 32044;
-    final b = (4 * a + 3) ~/ 146097;
-    final c = a - (146097 * b) ~/ 4;
-    final d = (4 * c + 3) ~/ 1461;
-    final e = c - (1461 * d) ~/ 4;
-    final m = (5 * e + 2) ~/ 153;
-    return DateTime(
-      100 * b + d - 4800 + (m ~/ 10),
-      m + 3 - 12 * (m ~/ 10),
-      e - (153 * m + 2) ~/ 5 + 1,
-    );
-  }
-
-  static int _gregorianToJdn(int year, int month, int day) {
-    final a = (14 - month) ~/ 12;
-    final y = year + 4800 - a;
-    final m = month + 12 * a - 3;
-    return day +
-        ((153 * m + 2) ~/ 5) +
-        365 * y +
-        (y ~/ 4) -
-        (y ~/ 100) +
-        (y ~/ 400) -
-        32045;
+    return jdnToGregorian(_epoch + 365 * year + (year ~/ 4) + n);
   }
 }
