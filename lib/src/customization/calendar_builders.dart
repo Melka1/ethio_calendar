@@ -15,6 +15,7 @@ class CalendarBuilders {
     this.todayBuilder,
     this.selectedBuilder,
     this.defaultBuilder,
+    this.holidayBuilder,
     this.outsideBuilder,
     this.markerBuilder,
     this.dowBuilder,
@@ -32,6 +33,10 @@ class CalendarBuilders {
 
   /// Builder for day cells that match no other builder.
   final FocusedDayBuilder? defaultBuilder;
+
+  /// Builder for a cell carrying one or more holidays, receiving them so the
+  /// cell can show their names.
+  final HolidayDayBuilder? holidayBuilder;
 
   /// Builder for a neighbouring-month cell (the disabled leading/trailing days
   /// that fill out the grid).

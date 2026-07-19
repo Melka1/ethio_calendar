@@ -6,6 +6,8 @@ import 'package:ethio_greg_dual_calendar/src/customization/calendar_style.dart';
 import 'package:ethio_greg_dual_calendar/src/customization/days_of_week_style.dart';
 import 'package:ethio_greg_dual_calendar/src/customization/header_style.dart';
 import 'package:ethio_greg_dual_calendar/src/customization/shared.dart';
+import 'package:ethio_greg_dual_calendar/src/holidays/holiday.dart';
+import 'package:ethio_greg_dual_calendar/src/holidays/holiday_calendar.dart';
 import 'package:ethio_greg_dual_calendar/src/scope.dart';
 import 'package:flutter/material.dart';
 
@@ -47,6 +49,7 @@ class MonthCalendar extends StatefulWidget {
     required this.lastDate,
     this.format = MonthCalendarFormat.month,
     this.eventCountForDay,
+    this.holidays,
     this.calendarStyle = const CalendarStyle(),
     this.headerStyle = const HeaderStyle(),
     this.daysOfWeekStyle = const DaysOfWeekStyle(),
@@ -82,6 +85,15 @@ class MonthCalendar extends StatefulWidget {
   /// Number of event markers to draw under a day. Capped at
   /// [CalendarStyle.markersMaxCount].
   final int Function(DateTime day)? eventCountForDay;
+
+  /// Holidays to mark on the grid, or null for none.
+  ///
+  /// Days carrying a holiday get [CalendarStyle.holidayTextStyle] and
+  /// [CalendarStyle.holidayDecoration], or
+  /// [CalendarBuilders.holidayBuilder] if supplied. Hold one instance rather
+  /// than constructing it in `build` — it caches per year, and rebuilding it
+  /// every frame throws that away.
+  final HolidayCalendar? holidays;
 
   /// Styling of the day grid: cell sizes, per-state text styles and
   /// decorations, marker dots.
@@ -267,11 +279,16 @@ class _MonthCalendarState extends State<MonthCalendar> {
     if (isOutside && !style.outsideDaysVisible) {
       return SizedBox(height: style.cellSize);
     }
+    // Outside days are disabled, so they are not marked as holidays either.
+    final holidays =
+        isOutside ? const <Holiday>[] : widget.holidays?.on(day) ?? const [];
+
     return _DayCell(
       day: day,
       focusedDay: widget.focusedDate,
       style: style,
       builders: widget.calendarBuilders,
+      holidays: holidays,
       isOutside: isOutside,
       isSelected: !isOutside && DateUtils.isSameDay(day, widget.selectedDate),
       isWeekend: !isOutside && widget.weekendDays.contains(day.weekday),
@@ -544,6 +561,7 @@ class _DayCell extends StatelessWidget {
     required this.focusedDay,
     required this.style,
     required this.builders,
+    required this.holidays,
     required this.isOutside,
     required this.isSelected,
     required this.isWeekend,
@@ -555,6 +573,7 @@ class _DayCell extends StatelessWidget {
   final DateTime focusedDay;
   final CalendarStyle style;
   final CalendarBuilders builders;
+  final List<Holiday> holidays;
   final bool isOutside;
   final bool isSelected;
   final bool isWeekend;
@@ -600,6 +619,10 @@ class _DayCell extends StatelessWidget {
                 (isSelected
                     ? builders.selectedBuilder?.call(context, day, focusedDay)
                     : null) ??
+                (holidays.isNotEmpty
+                    ? builders.holidayBuilder
+                        ?.call(context, day, focusedDay, holidays)
+                    : null) ??
                 builders.defaultBuilder?.call(context, day, focusedDay));
     if (custom != null) return custom;
 
@@ -637,6 +660,9 @@ class _DayCell extends StatelessWidget {
             border: Border.all(color: theme.colorScheme.primary),
           );
     }
+    if (holidays.isNotEmpty && style.holidayDecoration != null) {
+      return style.holidayDecoration;
+    }
     if (isWeekend && style.weekendDecoration != null) {
       return style.weekendDecoration;
     }
@@ -656,6 +682,9 @@ class _DayCell extends StatelessWidget {
     if (isSelected) {
       return style.selectedTextStyle ??
           TextStyle(color: theme.colorScheme.primary, fontSize: 16);
+    }
+    if (holidays.isNotEmpty && style.holidayTextStyle != null) {
+      return style.holidayTextStyle!;
     }
     if (isWeekend && style.weekendTextStyle != null) {
       return style.weekendTextStyle!;

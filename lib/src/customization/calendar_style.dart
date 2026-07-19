@@ -22,6 +22,8 @@ class CalendarStyle {
     this.selectedDecoration,
     this.weekendTextStyle,
     this.weekendDecoration,
+    this.holidayTextStyle,
+    this.holidayDecoration,
     this.outsideTextStyle,
     this.outsideDecoration,
     this.outsideDaysVisible = true,
@@ -72,6 +74,14 @@ class CalendarStyle {
   /// Decoration for days in `MonthCalendar.weekendDays`.
   /// Null: same as the default decoration.
   final Decoration? weekendDecoration;
+
+  /// Text style for a day carrying a holiday. Null: same as the default
+  /// style — holidays are not highlighted unless you ask for it.
+  final TextStyle? holidayTextStyle;
+
+  /// Decoration for a day carrying a holiday. Null: same as the default
+  /// decoration.
+  final Decoration? holidayDecoration;
 
   /// Text style for days that belong to a neighbouring month — the leading and
   /// trailing cells shown to fill out the grid. These days are disabled (not

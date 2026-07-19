@@ -1,3 +1,4 @@
+import 'package:ethio_greg_dual_calendar/src/holidays/holiday.dart';
 import 'package:flutter/widgets.dart';
 
 /// Signature for a builder producing a widget for [day], with the currently
@@ -7,6 +8,18 @@ typedef FocusedDayBuilder = Widget? Function(
   BuildContext context,
   DateTime day,
   DateTime focusedDay,
+);
+
+/// Signature for a builder producing a day cell that carries [holidays].
+///
+/// Unlike a bare predicate, this hands over the holidays themselves, so a cell
+/// can render their names without a second lookup. Return null to fall through
+/// to the default cell.
+typedef HolidayDayBuilder = Widget? Function(
+  BuildContext context,
+  DateTime day,
+  DateTime focusedDay,
+  List<Holiday> holidays,
 );
 
 /// Signature for a builder producing the event-marker area under [day], given

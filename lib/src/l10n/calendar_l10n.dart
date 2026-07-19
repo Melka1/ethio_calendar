@@ -24,6 +24,7 @@ class CalendarL10n {
     required this.calendar,
     required this.calendarGregorian,
     required this.calendarEthiopian,
+    this.languageCode = 'en',
   });
 
   /// Long Gregorian month names, January first.
@@ -58,6 +59,15 @@ class CalendarL10n {
 
   /// Display name of the Ethiopian calendar option.
   final String calendarEthiopian;
+
+  /// ISO 639-1 code for these strings, e.g. `am`.
+  ///
+  /// Used to resolve strings that are keyed by language rather than held on
+  /// this class — holiday names, which live on each `Holiday` so that adding a
+  /// holiday does not force every custom locale to be updated. Defaults to
+  /// `en`, so an existing custom locale keeps working and simply falls back to
+  /// English holiday names until it declares its code.
+  final String languageCode;
 
   /// English.
   static const CalendarL10n en = CalendarL10n(
@@ -120,6 +130,7 @@ class CalendarL10n {
     calendar: 'Calendar',
     calendarGregorian: 'Gregorian',
     calendarEthiopian: 'Ethiopian',
+    languageCode: 'en',
   );
 
   /// Amharic (አማርኛ).
@@ -175,6 +186,7 @@ class CalendarL10n {
     calendar: 'የቀን መቁጠሪያ',
     calendarGregorian: 'ግሪጎሪያን',
     calendarEthiopian: 'ኢትዮጵያዊ',
+    languageCode: 'am',
   );
 
   /// Afaan Oromoo.
@@ -238,6 +250,7 @@ class CalendarL10n {
     calendar: 'Kaalandarii',
     calendarGregorian: 'Giriigooriyaan',
     calendarEthiopian: 'Itoophiyaa',
+    languageCode: 'om',
   );
 
   /// Tigrinya (ትግርኛ).
@@ -296,6 +309,7 @@ class CalendarL10n {
     calendar: 'ዓውደ ኣዋርሕ',
     calendarGregorian: 'ጎርጎርዮሳዊ',
     calendarEthiopian: 'ኢትዮጵያዊ',
+    languageCode: 'ti',
   );
 
   /// The built-in locales by language code.

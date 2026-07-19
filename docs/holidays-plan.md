@@ -1,8 +1,8 @@
 # Holidays — implementation plan
 
-Status: **Phases 0-4 complete.** The rule engine, model, cached resolver, movable
-feasts, Hijri rules and the Ethiopian dataset are implemented and tested. What remains
-is the shared/global set, localization (5) and widget integration (6).
+Status: **Phases 0-6 complete.** Holidays resolve, carry Ethiopia's dataset, and render
+in `MonthCalendar`. What remains is the small shared/global observance set and docs
+(Phase 7). Native review of the Amharic strings is still outstanding.
 
 ## Goal
 
@@ -373,8 +373,8 @@ must not present a computed Islamic date as authoritative.
 | 2 | ~~Fasika via Meeus-Julian + movable feasts~~ **done** | 21 vectors; Sunday invariant 1900-2100 |
 | 3 | ~~Hijri: announced-date table + tabular fallback + `isEstimated`~~ **done** | Deviation vs observed pinned at 0 or +1 |
 | 4 | ~~Ethiopian dataset per 1334/2024~~ **done**; `SharedObservances` still pending | Counts and dates pinned |
-| 5 | `HolidayL10n`, en first; am/om/ti behind native review | — |
-| 6 | Widget: styles, builder, resolution order, `holidaysOn` | Swipe stays smooth |
+| 5 | ~~Localization~~ **done differently** — names live inline on `Holiday`; `CalendarL10n.languageCode` added to resolve them | — |
+| 6 | ~~Widget: styles, builder, resolution order~~ **done** | Holidays opt-in; defaults unchanged |
 | 7 | Docs, example app, CHANGELOG | — |
 
 ## Risks
