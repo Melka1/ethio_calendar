@@ -6,6 +6,7 @@
 # package is repeated below.
 
 docs/
+trial/
 .dart_tool/
 build/
 .flutter-plugins

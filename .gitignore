@@ -18,3 +18,6 @@ pubspec.lock
 # Kept local, not pushed to the remote repo
 CHANGELOG.md
 README.md
+
+# Local-only scratch app for eyeballing the widgets
+trial/
