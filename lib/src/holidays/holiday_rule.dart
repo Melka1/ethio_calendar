@@ -1,4 +1,5 @@
 import 'package:ethio_greg_dual_calendar/src/ethiopian_date.dart';
+import 'package:ethio_greg_dual_calendar/src/holidays/bahire_hasab.dart';
 
 /// When a holiday falls, as a rule that can be resolved for any year.
 ///
@@ -160,6 +161,35 @@ class NthWeekdayOfMonth extends HolidayRule {
 
   @override
   int get hashCode => Object.hash(month, weekday, n);
+}
+
+/// A movable feast of the Ethiopian Orthodox church year, e.g. Fasika or
+/// Siklet (Good Friday).
+///
+/// The date is derived from the Julian computus each year — see
+/// [BahireHasab]. For a feast not in [MovableFeast], use a [CustomRule] over
+/// [BahireHasab.fasika] rather than hardcoding a date.
+class EthiopianMovableFeast extends HolidayRule {
+  /// Creates a rule for [feast].
+  const EthiopianMovableFeast(this.feast);
+
+  /// Which feast.
+  final MovableFeast feast;
+
+  @override
+  List<DateTime> datesIn(int gregorianYear) {
+    final date = BahireHasab.dateOf(feast, gregorianYear);
+    // Nineveh is in Jan/Feb and Pentecost as late as June, so a feast always
+    // lands in the year its Fasika does. Guarded anyway, cheaply.
+    return date.year == gregorianYear ? [date] : const [];
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is EthiopianMovableFeast && other.feast == feast;
+
+  @override
+  int get hashCode => feast.hashCode;
 }
 
 /// An arbitrary rule, for anything the built-in types do not express.

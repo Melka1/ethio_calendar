@@ -1,8 +1,8 @@
 # Holidays — implementation plan
 
-Status: **design, not yet implemented.** The original Phase 0 blockers have since been
-resolved by research (see Open questions); the remaining items are dataset rows and
-translations, and do not gate the engine work.
+Status: **Phases 0-2 complete.** The rule engine, holiday model, cached resolver and
+the Bahre Hasab movable feasts are implemented and tested. What remains is data
+(Phases 3-4), localization (5) and widget integration (6).
 
 ## Goal
 
@@ -370,8 +370,8 @@ must not present a computed Islamic date as authoritative.
 | Phase | Work | Gate |
 |---|---|---|
 | 0 | ~~Close blockers~~ **done** — 1334/2024 sourced, rule types settled | Cleared |
-| 1 | Core model, sealed rules, `FixedGregorian` + `FixedEthiopian`, resolver + cache | Golden tests incl. leap-year drift |
-| 2 | Fasika via Meeus-Julian + movable feasts | 2015–2035 vectors; assert every Fasika is a Sunday |
+| 1 | ~~Core model, sealed rules, `FixedGregorian` + `FixedEthiopian`, resolver + cache~~ **done** | Property tests over 1950-2100 |
+| 2 | ~~Fasika via Meeus-Julian + movable feasts~~ **done** | 21 vectors; Sunday invariant 1900-2100 |
 | 3 | Hijri: **announced-date table as source of truth** (2023–26 seeded), Umm al-Qura fallback, `isEstimated` on computed dates | Table rows cite primary reporting |
 | 4 | Ethiopian dataset per 1334/2024; `SharedObservances` | Every entry cites the proclamation |
 | 5 | `HolidayL10n`, en first; am/om/ti behind native review | — |
