@@ -6,11 +6,12 @@ void main() {
   final all = EthiopianHolidays.all;
 
   group('Proclamation 1334/2024', () {
-    test('lists twelve non-working holidays and two working memorials', () {
+    test('lists thirteen non-working holidays and two working memorials', () {
       final workFree = statutory.holidays.where((h) => h.isWorkFree);
       final memorial = statutory.holidays.where((h) => !h.isWorkFree);
 
-      expect(workFree, hasLength(12));
+      // Twelve from the proclamation, plus Ginbot 20.
+      expect(workFree, hasLength(13));
       expect(memorial.map((h) => h.id),
           ['et.martyrs_day', 'et.national_unity_day']);
     });
@@ -45,14 +46,19 @@ void main() {
       expect(statutoryDate.isHoliday(DateTime(2026, 12, 9)), isTrue);
     });
 
-    test('omits Ginbot 20, which the proclamation does not contain', () {
-      // Wikipedia and the holiday aggregators still list 28 May. They are
-      // wrong under the current law.
-      expect(all.holidays.map((h) => h.id), isNot(contains('et.ginbot_20')));
+    test('includes Ginbot 20 as a non-working holiday', () {
+      // Included on the maintainer's authority: it was not in the English
+      // transcription of 1334/2024, but that could not be checked against the
+      // primary Amharic gazette. Suppressible by id for anyone who needs to
+      // match the statute text exactly.
       for (var year = 2024; year <= 2030; year++) {
-        expect(all.isHoliday(DateTime(year, 5, 28)), isFalse,
+        expect(all.on(DateTime(year, 5, 28)).single.id, 'et.ginbot_20',
             reason: 'Ginbot 20 $year');
+        expect(all.isWorkFree(DateTime(year, 5, 28)), isTrue);
       }
+
+      final strict = all.without({'et.ginbot_20'});
+      expect(strict.isHoliday(DateTime(2026, 5, 28)), isFalse);
     });
   });
 
@@ -161,12 +167,12 @@ void main() {
     });
 
     test('a typical year has a plausible number of days off', () {
-      // Twelve statutory holidays, none of which collide in 2026.
+      // Thirteen work-free holidays, none of which collide in 2026.
       final daysOff = statutory
           .inRange(DateTime(2026), DateTime(2026, 12, 31))
           .entries
           .where((e) => e.value.any((h) => h.isWorkFree));
-      expect(daysOff, hasLength(12));
+      expect(daysOff, hasLength(13));
     });
   });
 }

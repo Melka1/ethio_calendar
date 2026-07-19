@@ -7,10 +7,17 @@ import 'package:ethio_greg_dual_calendar/src/holidays/holiday_rule.dart';
 /// Ethiopia's holidays, as set by **Proclamation No. 1334/2024**.
 ///
 /// Passed 11 June 2024 and in force from 14 August 2024, it repealed the
-/// previous proclamation and its amendments. Any list built on the older law
-/// is out of date — notably, Ginbot 20 (Downfall of the Derg, 28 May) does
-/// **not** appear in it and is therefore absent here, despite still being
-/// listed by Wikipedia and the usual holiday aggregators.
+/// previous proclamation and its amendments, so any list built on the older
+/// law is out of date.
+///
+/// **One entry goes beyond the researched statute text.** Ginbot 20 (Downfall
+/// of the Derg, 28 May) is included as a non-working national holiday on the
+/// authority of the package maintainer. It was *not* found in the English
+/// transcription of 1334/2024 used to build this list — but that transcription
+/// could not be checked against the primary Amharic gazette, which is a
+/// glyph-encoded scan. Drop it with
+/// `EthiopianHolidays.statutory.without({'et.ginbot_20'})` if you need to
+/// match the proclamation text exactly.
 ///
 /// Statutory holidays are modelled as fixed **Gregorian** dates because that
 /// is how the proclamation enumerates them, and Art. 6 pins Christmas to
@@ -62,6 +69,18 @@ abstract final class EthiopianHolidays {
       id: 'et.patriots_day',
       rule: FixedGregorian(5, 5),
       names: {'en': 'Patriots\' Victory Day', 'am': 'የአርበኞች ቀን'},
+      categories: {HolidayCategory.national},
+    ),
+    Holiday(
+      id: 'et.ginbot_20',
+      // Commemorates 28 May 1991, so it is a Gregorian anniversary — "Ginbot
+      // 20" is the Ethiopian date of the event, used as its name the way
+      // "the Fourth of July" is, rather than a rule that should drift.
+      rule: FixedGregorian(5, 28),
+      names: {
+        'en': 'Downfall of the Derg',
+        'am': 'ደርግ የወደቀበት ቀን',
+      },
       categories: {HolidayCategory.national},
     ),
 

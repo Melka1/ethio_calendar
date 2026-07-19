@@ -252,9 +252,12 @@ Ethiopian National Unity Day Dec 9 (the renamed Nations & Nationalities Day). Th
 the trap: legally named holidays that are not days off. It is why `isWorkFree` must be
 its own field.
 
-**Not in the law at all:** Ginbot 20 / Downfall of the Derg. Wikipedia, officeholidays
-and timeanddate all still list May 28 — they are wrong. Pre-2024 legal commentary
-already noted it "has been celebrated unofficially but lacks legal proclamation."
+**Ginbot 20 / Downfall of the Derg (28 May):** not found in the transcription of
+1334/2024, and pre-2024 commentary called it "celebrated unofficially but lacks legal
+proclamation." It nonetheless **ships as a non-working national holiday**, on the
+maintainer's authority — the transcription could not be verified against the primary
+Amharic gazette, and lived practice is evidence the sourcing could not reach. Hosts
+needing strict statute conformance drop it by id.
 
 **No regional delegation.** The proclamation applies throughout Ethiopia and contains no
 article empowering regional states to declare holidays. So Irreecha (Oromia),
@@ -340,7 +343,9 @@ must not present a computed Islamic date as authoritative.
 - **Statutory holidays are Gregorian-fixed.** Art. 6 pins Jan 7 *"notwithstanding a
   change of date in a leap year."* The "Tahsas 28 or 29?" question is moot for the public
   holiday; it matters only for the liturgical date, modeled separately (§2).
-- **Ginbot 20 is not a legal holiday.** Absent from 1334/2024; the aggregators are wrong.
+- **Ginbot 20** was not found in 1334/2024 — but it **ships as a non-working national
+  holiday** on the maintainer's authority, since the transcription could not be checked
+  against the primary Amharic gazette. Suppressible via `without({'et.ginbot_20'})`.
 - **Arafa is 10 Dhu al-Hijja, not 9.** The name is vernacular, not a date rule.
 - **Nations & Nationalities Day** is renamed National Unity Day, statutory date **Dec 9**,
   and is a **working** day. The "Nov 29" figure was simply wrong.
