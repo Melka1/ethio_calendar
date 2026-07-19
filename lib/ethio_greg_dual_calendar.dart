@@ -17,6 +17,7 @@ export 'src/customization/shared.dart';
 export 'src/ethiopian_date.dart';
 export 'src/geez_numerals.dart';
 export 'src/holidays/bahire_hasab.dart';
+export 'src/holidays/ethiopian_holidays.dart';
 export 'src/holidays/ethiopian_islamic_dates.dart';
 export 'src/holidays/hijri_date.dart';
 export 'src/holidays/holiday.dart';

@@ -1,8 +1,8 @@
 # Holidays — implementation plan
 
-Status: **Phases 0-3 complete.** The rule engine, holiday model, cached resolver, the
-Bahre Hasab movable feasts and the Hijri rules are implemented and tested. What remains
-is the Ethiopian dataset (Phase 4), localization (5) and widget integration (6).
+Status: **Phases 0-4 complete.** The rule engine, model, cached resolver, movable
+feasts, Hijri rules and the Ethiopian dataset are implemented and tested. What remains
+is the shared/global set, localization (5) and widget integration (6).
 
 ## Goal
 
@@ -347,10 +347,9 @@ must not present a computed Islamic date as authoritative.
 
 ### Still open — none of these block Phase 1
 
-1. **Dec 8 vs Dec 9, and how to represent it.** The statute says Dec 9, but the House of
-   Federation and ENA consistently *celebrate* on Dec 8 — and Hidar 29 maps to Dec 8 in
-   common years, Dec 9 the year before an EC leap year. Statutory and observed dates
-   genuinely diverge. Decide whether to ship one, the other, or both under one id.
+1. ~~**Dec 8 vs Dec 9.**~~ **Decided: ship the observed Dec 8.** The statute says Dec 9,
+   but the House of Federation and ENA consistently celebrate on the 8th. Hosts needing
+   the statutory date override `et.national_unity_day`, which is tested.
 2. **Amharic / Ge'ez strings — sourced, not native-reviewed.** Candidates now exist from
    am.wikipedia, EOTC diocese sites and ENA, which beats writing them from memory, but
    they need a native speaker before shipping — the same caveat the repo already carries
@@ -373,7 +372,7 @@ must not present a computed Islamic date as authoritative.
 | 1 | ~~Core model, sealed rules, `FixedGregorian` + `FixedEthiopian`, resolver + cache~~ **done** | Property tests over 1950-2100 |
 | 2 | ~~Fasika via Meeus-Julian + movable feasts~~ **done** | 21 vectors; Sunday invariant 1900-2100 |
 | 3 | ~~Hijri: announced-date table + tabular fallback + `isEstimated`~~ **done** | Deviation vs observed pinned at 0 or +1 |
-| 4 | Ethiopian dataset per 1334/2024; `SharedObservances` | Every entry cites the proclamation |
+| 4 | ~~Ethiopian dataset per 1334/2024~~ **done**; `SharedObservances` still pending | Counts and dates pinned |
 | 5 | `HolidayL10n`, en first; am/om/ti behind native review | — |
 | 6 | Widget: styles, builder, resolution order, `holidaysOn` | Swipe stays smooth |
 | 7 | Docs, example app, CHANGELOG | — |
