@@ -5,6 +5,26 @@ description: >-
   Oromoo.
 version: 0.1.0
 
+# Rendered in pub.dev's own gallery. Unlike the README images, these do not
+# depend on a repository URL being set.
+screenshots:
+  - description: >-
+      A Gregorian month grid with Ethiopian holidays marked, in English.
+    path: screenshots/gregorian-month.png
+  - description: >-
+      The same month in the Ethiopian calendar — 30 numbered cells with Miyazia
+      in the header, not a Gregorian grid with Ethiopian labels.
+    path: screenshots/ethiopian-month.png
+  - description: >-
+      Amharic month and weekday names with day numbers in Ge'ez numerals.
+    path: screenshots/geez-numerals.png
+  - description: >-
+      Holidays listed for the selected day, showing whether each is a day off.
+    path: screenshots/holidays-amharic.png
+  - description: >-
+      The collapsed two-week view, which always shows two full weeks.
+    path: screenshots/two-week-view.png
+
 environment:
   sdk: ^3.5.0
   flutter: ">=3.24.0"
