@@ -4,6 +4,7 @@ description: >-
   Ethiopian (Amete Mihret) calendars, localized in English, Amharic, and Afaan
   Oromoo.
 version: 0.1.0
+repository: https://github.com/melka1/ethio_calendar
 
 # Rendered in pub.dev's own gallery. Unlike the README images, these do not
 # depend on a repository URL being set.
@@ -27,7 +28,7 @@ screenshots:
 
 environment:
   sdk: ^3.5.0
-  flutter: ">=3.24.0"
+  flutter: '>=3.24.0'
 
 dependencies:
   flutter:
