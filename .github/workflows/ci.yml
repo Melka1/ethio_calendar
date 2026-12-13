@@ -48,9 +48,28 @@ jobs:
         if: matrix.flutter == 'stable'
         run: dart format --output=none --set-exit-if-changed lib test example/lib
 
-      - run: flutter analyze --fatal-infos
+      # Infos are fatal on the floor toolchain only. Newer Flutter deprecates
+      # package:flutter/material.dart in favour of material_ui, a migration
+      # deliberately deferred because material_ui breaks hosts still on
+      # flutter/material; those infos are reported on stable but don't fail
+      # it. Warnings and errors fail both.
+      - name: Analyze
+        run: flutter analyze ${{ matrix.flutter == 'stable' && '--no-fatal-infos' || '--fatal-infos' }}
 
       - run: flutter test
+        if: matrix.flutter != 'stable'
+
+      # Coverage on one toolchain is enough; the report is kept as a build
+      # artifact rather than sent to a third-party service.
+      - run: flutter test --coverage
+        if: matrix.flutter == 'stable'
+
+      - name: Upload coverage
+        if: matrix.flutter == 'stable'
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-lcov
+          path: coverage/lcov.info
 
       # Catches a broken .pubignore, a missing README/CHANGELOG or a malformed
       # screenshots: block before it reaches pub.dev rather than after.

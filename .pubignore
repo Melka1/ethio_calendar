@@ -6,6 +6,7 @@ docs/
 dual_calendar/
 .dart_tool/
 build/
+coverage/
 .flutter-plugins
 .flutter-plugins-dependencies
 pubspec.lock

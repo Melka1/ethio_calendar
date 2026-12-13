@@ -1,6 +1,7 @@
 # Dart / Flutter tooling
 .dart_tool/
 build/
+coverage/
 .flutter-plugins
 .flutter-plugins-dependencies
 
