@@ -119,7 +119,8 @@ void main() {
     await tester.pumpWidget(
       wrap(
         calendar(
-          calendarStyle: const CalendarStyle(weekendTextStyle: TextStyle(color: red)),
+          calendarStyle:
+              const CalendarStyle(weekendTextStyle: TextStyle(color: red)),
           headerStyle: HeaderStyle(
             titleTextFormatter: (day) => 'Custom ${day.year}',
             leftChevronVisible: false,

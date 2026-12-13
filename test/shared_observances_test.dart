@@ -40,8 +40,8 @@ void main() {
     final naive = EthiopianHolidays.statutory.merge(shared);
     expect(naive.on(DateTime(2026, 5)), hasLength(2));
 
-    final combined =
-        EthiopianHolidays.statutory.merge(shared.without({'shared.labour_day'}));
+    final combined = EthiopianHolidays.statutory
+        .merge(shared.without({'shared.labour_day'}));
     expect(combined.on(DateTime(2026, 5)).single.id, 'et.labour_day');
     expect(combined.isWorkFree(DateTime(2026, 5)), isTrue);
 

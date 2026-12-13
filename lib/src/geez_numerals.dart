@@ -23,7 +23,8 @@ class GeezNumerals {
       throw ArgumentError.value(n, 'n', 'Value too large to format');
     }
     if (n >= 10000) {
-      return _multiplied(n ~/ 10000, '፼') + (n % 10000 == 0 ? '' : format(n % 10000));
+      return _multiplied(n ~/ 10000, '፼') +
+          (n % 10000 == 0 ? '' : format(n % 10000));
     }
     if (n >= 100) {
       return _multiplied(n ~/ 100, '፻') + (n % 100 == 0 ? '' : format(n % 100));

@@ -39,8 +39,7 @@ class AppDate {
   static String weekdayShort(DateTime date) => config.weekdayShort(date);
 
   /// Weekday + short month + day, no year. e.g. "Friday, Aug 9".
-  static String weekdayMonthDay(DateTime date) =>
-      config.weekdayMonthDay(date);
+  static String weekdayMonthDay(DateTime date) => config.weekdayMonthDay(date);
 
   /// Short month, day, year. e.g. "Aug 9, 2024" / "ነሐሴ 3, 2016".
   static String mediumDate(DateTime date) => config.mediumDate(date);
@@ -90,8 +89,7 @@ class AppDate {
 
   /// First day of the next month in the active calendar, or null if [date] is
   /// already in the last month of its (calendar) year (December / Pagumē).
-  static DateTime? nextMonthStart(DateTime date) =>
-      config.nextMonthStart(date);
+  static DateTime? nextMonthStart(DateTime date) => config.nextMonthStart(date);
 
   /// "Today" / "Yesterday" / "Tomorrow" when applicable, otherwise
   /// [weekdayMonthDay]. Compares calendar days in local time.

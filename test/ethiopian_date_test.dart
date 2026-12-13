@@ -57,7 +57,8 @@ void main() {
       }
     });
 
-    test('consecutive Gregorian days map to consecutive Ethiopian days across '
+    test(
+        'consecutive Gregorian days map to consecutive Ethiopian days across '
         'Pagume edges', () {
       // Pagume 5 (common year) → Meskerem 1.
       final endOf2017 = EthiopianDate.toGregorian(2017, 13, 5);

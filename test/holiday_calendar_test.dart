@@ -30,8 +30,8 @@ void main() {
     expect(calendar.on(DateTime(2026)).single.id, 'test.new_year');
     // A DateTime carrying a time must still match — mismatched keys are the
     // classic silent-miss bug in calendar widgets.
-    expect(calendar.on(DateTime(2026, 1, 1, 13, 45)).single.id,
-        'test.new_year');
+    expect(
+        calendar.on(DateTime(2026, 1, 1, 13, 45)).single.id, 'test.new_year');
     expect(calendar.on(DateTime(2026, 1, 2)), isEmpty);
   });
 
@@ -131,8 +131,8 @@ void main() {
     });
 
     test('without suppresses by stable id, not display name', () {
-      final calendar = HolidayCalendar([newYear, martyrsDay])
-          .without({'test.martyrs'});
+      final calendar =
+          HolidayCalendar([newYear, martyrsDay]).without({'test.martyrs'});
 
       expect(calendar.holidays.single.id, 'test.new_year');
       expect(calendar.isHoliday(DateTime(2026, 2, 20)), isFalse);
@@ -144,8 +144,7 @@ void main() {
         rule: FixedGregorian(3, 1),
         names: {'en': 'Moved'},
       );
-      final calendar =
-          HolidayCalendar([newYear, martyrsDay]).override([moved]);
+      final calendar = HolidayCalendar([newYear, martyrsDay]).override([moved]);
 
       expect(calendar.holidays.map((h) => h.id),
           ['test.new_year', 'test.martyrs']);

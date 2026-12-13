@@ -48,8 +48,9 @@ void main() {
     final payday = Holiday(
       id: 'acme.payday',
       rule: CustomRule(
-        (year) => [for (var month = 1; month <= 12; month++)
-          DateTime(year, month + 1, 0)],
+        (year) => [
+          for (var month = 1; month <= 12; month++) DateTime(year, month + 1, 0)
+        ],
       ),
       names: const {'en': 'Payday'},
       isWorkFree: false,
@@ -78,11 +79,12 @@ void main() {
     expect(calendar.holidays, hasLength(3), reason: 'replaced, not appended');
     expect(calendar.holidays.first.id, 'et.enkutatash',
         reason: 'keeps its position');
-    expect(calendar.on(DateTime(2026, 9, 11)).single.name(),
-        'Ethiopian New Year');
+    expect(
+        calendar.on(DateTime(2026, 9, 11)).single.name(), 'Ethiopian New Year');
   });
 
-  test('overriding survives translation, because ids are not display names', () {
+  test('overriding survives translation, because ids are not display names',
+      () {
     // The failure this design avoids: matching on "Adwa Victory Day" breaks
     // the moment the name is translated or reworded. The id does not move.
     final translated = shipped.override([
@@ -94,8 +96,8 @@ void main() {
     ]);
 
     expect(translated.holidays, hasLength(3));
-    expect(translated.on(DateTime(2026, 3, 2)).single.name('am'),
-        'የዓድዋ ድል በዓል');
+    expect(
+        translated.on(DateTime(2026, 3, 2)).single.name('am'), 'የዓድዋ ድል በዓል');
   });
 
   test('a host suppresses a shipped holiday it does not observe', () {
@@ -108,8 +110,7 @@ void main() {
   test('a host keeps only the days its staff actually get off', () {
     final daysOff = shipped.where((holiday) => holiday.isWorkFree);
 
-    expect(daysOff.holidays.map((h) => h.id),
-        ['et.enkutatash', 'et.adwa']);
+    expect(daysOff.holidays.map((h) => h.id), ['et.enkutatash', 'et.adwa']);
     expect(daysOff.isHoliday(DateTime(2026, 2, 20)), isFalse);
   });
 

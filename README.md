@@ -144,13 +144,94 @@ EthioCalendarScope(
 )
 ```
 
+### 7. Holidays (`HolidayCalendar` / `EthiopianHolidays`)
+
+Ethiopia's holidays come as ready-made sets, each a `HolidayCalendar`:
+
+| Set | What it holds |
+|---|---|
+| `EthiopianHolidays.statutory` | The public holidays of **Proclamation No. 1334/2024**: the non-working days plus the two memorial days, which the law names but keeps as working days |
+| `EthiopianHolidays.observances` | Liturgical and cultural days with no legal standing, so none of them is a day off |
+| `EthiopianHolidays.all` | Both of the above |
+| `SharedObservances.all` | A few widely marked international days, all `isWorkFree: false`, because whether one is a day off depends on the country |
+
+Ask a calendar about any `DateTime`:
+
+```dart
+final holidays = EthiopianHolidays.statutory;
+
+holidays.on(day);          // List<Holiday> on that day (may be empty)
+holidays.isHoliday(day);   // any holiday at all, working or not
+holidays.isWorkFree(day);  // at least one of them is a day off
+holidays.inRange(from, to); // Map<DateTime, List<Holiday>>
+
+holiday.name('am');        // localized name, falling back to English
+holiday.isEstimated;       // see "Islamic holidays" below
+```
+
+`isHoliday` and `isWorkFree` are deliberately separate. Ginbot 20 and the
+memorial days are holidays, but they are not all days off.
+
+Fasika and the movable feasts that depend on it are computed with Bahire Hasab
+(`BahireHasab`), and Hijri dates with `HijriDate`. The rules behind every
+holiday are public (`FixedGregorian`, `FixedEthiopian`, `EthiopianMovableFeast`,
+`FixedHijri`, `NthWeekdayOfMonth`, and `CustomRule` for anything else), so you
+can write your own.
+
+**Make the set your own.** Every operation returns a new calendar and leaves
+the shipped ones unchanged. Holidays are matched by a stable `id`
+(`'et.adwa'`), not by display name, so an override still matches after you
+translate or rename the holiday.
+
+```dart
+final calendar = EthiopianHolidays.all
+    .merge(HolidayCalendar([
+      const Holiday(
+        id: 'acme.founding',
+        rule: FixedGregorian(6, 14),
+        names: {'en': 'Founding Day'},
+      ),
+    ]))                                   // add your own
+    .override([myVersionOfEnkutatash])    // replace one by id
+    .without({'et.ginbot_20'})            // drop one
+    .where((h) => h.isWorkFree)           // keep only days off
+    .forRegion('oromia');                 // nationwide + that region's own
+```
+
+**Show them in the grid.** Pass a calendar to `MonthCalendar(holidays: ...)`.
+Holidays are not highlighted by default. Style them with
+`CalendarStyle.holidayTextStyle` / `holidayDecoration`, or take over the cell
+with `CalendarBuilders.holidayBuilder`. That builder receives the day's
+holidays, so the cell can show their names without looking them up again.
+
+**Islamic holidays.** In Ethiopia, Eid al-Fitr, Eid al-Adha and Mawlid are set
+by moon sighting, so no formula is authoritative. `EthiopianIslamicDates` holds
+the observed dates announced so far. For years it doesn't cover, the date falls
+back to a tabular Hijri calculation, and the holiday is marked
+`isEstimated: true` so your UI can show it as approximate (for example,
+"≈ Eid al-Fitr").
+
+**Known limitations**
+
+- Amharic holiday names come from sources but have not yet been reviewed by a
+  native speaker.
+- Holidays carry no validity window, so years before 2024 show today's law, not
+  the law in force at the time.
+- Regional observances whose dates can't be computed reliably (Irreecha,
+  Ashenda, Fichee-Chambalaalla) are left out on purpose. Add them with a
+  `CustomRule` if you have authoritative dates.
+- Ginbot 20 is included as a non-working national holiday, but the version of
+  the proclamation text used to build this list doesn't contain it. Drop it
+  with `.without({'et.ginbot_20'})` if you need to follow the text exactly.
+
 ## Architecture
 
 ```
 lib/
-├── ethio_calendar.dart        # public exports
+├── ethio_greg_dual_calendar.dart  # public exports — the one import you need
 └── src/
     ├── ethiopian_date.dart    # pure conversion math (JDN ↔ Ethiopian)
+    ├── julian_day.dart        # Julian Day Number helpers
     ├── config.dart            # EthioCalendarConfig: formatting & month arithmetic
     ├── app_date.dart          # static facade over the global config
     ├── scope.dart             # EthioCalendarScope (per-subtree override)
@@ -158,6 +239,16 @@ lib/
     ├── types.dart             # CalendarSystem enum
     ├── l10n/
     │   └── calendar_l10n.dart # months, ethMonths, weekdays, relative words (en/am/om/ti)
+    ├── holidays/              # pure Dart — no Flutter
+    │   ├── holiday.dart            # Holiday model, HolidayCategory
+    │   ├── holiday_rule.dart       # sealed HolidayRule hierarchy
+    │   ├── holiday_calendar.dart   # cached resolver + merge/override/without/where
+    │   ├── ethiopian_holidays.dart # Proclamation 1334/2024 dataset
+    │   ├── shared_observances.dart # international observances
+    │   ├── bahire_hasab.dart       # Fasika and the movable feasts
+    │   ├── hijri_date.dart         # tabular Hijri conversion
+    │   └── ethiopian_islamic_dates.dart # observed Eid / Mawlid dates
+    ├── customization/         # CalendarStyle, HeaderStyle, DaysOfWeekStyle, CalendarBuilders
     └── widgets/
         ├── month_calendar.dart     # month grid (full / two-week)
         ├── week_long_calendar.dart # horizontal day strip

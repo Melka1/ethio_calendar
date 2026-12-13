@@ -30,8 +30,8 @@ void main() {
       // The statute says the 9th; the House of Federation and ENA celebrate
       // on the 8th. Hosts wanting the statutory date override this id.
       for (var year = 2024; year <= 2030; year++) {
-        expect(all.on(DateTime(year, 12, 8)).single.id,
-            'et.national_unity_day');
+        expect(
+            all.on(DateTime(year, 12, 8)).single.id, 'et.national_unity_day');
         expect(all.isHoliday(DateTime(year, 12, 9)), isFalse);
       }
 
@@ -91,8 +91,8 @@ void main() {
       // landed on Meskel. A day is therefore a list of holidays, not one.
       final meskelDay = statutory.on(DateTime(2023, 9, 27));
 
-      expect(meskelDay.map((h) => h.id),
-          containsAll(['et.meskel', 'et.mawlid']));
+      expect(
+          meskelDay.map((h) => h.id), containsAll(['et.meskel', 'et.mawlid']));
       expect(meskelDay, hasLength(2));
     });
 

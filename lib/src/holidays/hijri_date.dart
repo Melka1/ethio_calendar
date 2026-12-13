@@ -54,9 +54,19 @@ class HijriDate {
   static const int _epoch = 1948440;
 
   /// Whether [year] is a leap year in the 30-year tabular cycle.
-  static bool isLeapYear(int year) =>
-      const {2, 5, 7, 10, 13, 16, 18, 21, 24, 26, 29}
-          .contains(((year % 30) + 30) % 30);
+  static bool isLeapYear(int year) => const {
+        2,
+        5,
+        7,
+        10,
+        13,
+        16,
+        18,
+        21,
+        24,
+        26,
+        29
+      }.contains(((year % 30) + 30) % 30);
 
   /// Converts a Hijri date to the Gregorian [DateTime] (at midnight).
   static DateTime toGregorian(int year, int month, int day) =>

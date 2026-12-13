@@ -243,8 +243,7 @@ class FixedHijri extends HolidayRule {
     // Walk the Hijri years overlapping this Gregorian year, so an occurrence
     // at either end — or both — is found without assuming how many there are.
     final first = HijriDate.fromGregorian(DateTime(gregorianYear)).year;
-    final last =
-        HijriDate.fromGregorian(DateTime(gregorianYear, 12, 31)).year;
+    final last = HijriDate.fromGregorian(DateTime(gregorianYear, 12, 31)).year;
 
     final dates = <DateTime>[];
     for (var year = first; year <= last; year++) {

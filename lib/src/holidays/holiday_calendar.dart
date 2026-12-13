@@ -40,9 +40,10 @@ class HolidayCalendar {
         // Estimation depends on the year, not the holiday — an announced Eid
         // is confirmed, the same Eid two years out is not — so the resolved
         // holiday carries the flag for the year it was resolved in.
-        final resolved = !holiday.isEstimated && holiday.rule.isEstimatedIn(year)
-            ? holiday.copyWith(isEstimated: true)
-            : holiday;
+        final resolved =
+            !holiday.isEstimated && holiday.rule.isEstimatedIn(year)
+                ? holiday.copyWith(isEstimated: true)
+                : holiday;
 
         for (final date in dates) {
           // Discard anything landing outside the year being resolved, so a

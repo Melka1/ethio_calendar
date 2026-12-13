@@ -225,8 +225,7 @@ class _MonthCalendarState extends State<MonthCalendar> {
           curve: Curves.easeInOut,
           alignment: Alignment.topCenter,
           child: SizedBox(
-            height:
-                _pages[index].weeks.length * widget.calendarStyle.rowHeight,
+            height: _pages[index].weeks.length * widget.calendarStyle.rowHeight,
             child: PageView.builder(
               // A new controller can only be attached to a new page view.
               key: ValueKey(_pagesBuiltFrom),
@@ -352,7 +351,8 @@ class _MonthCalendarState extends State<MonthCalendar> {
       for (var week = 0; week < weeks.length; week += size) {
         final end = math.min(week + size, weeks.length);
         pages.add(
-          _CalendarPage(_padToWeeks(weeks.sublist(week, end), size), month, _cal),
+          _CalendarPage(
+              _padToWeeks(weeks.sublist(week, end), size), month, _cal),
         );
       }
     }
@@ -610,7 +610,8 @@ class _DayCell extends StatelessWidget {
   }
 
   Widget _content(BuildContext context, {required bool isToday}) {
-    final custom = builders.prioritizedBuilder?.call(context, day, focusedDay) ??
+    final custom = builders.prioritizedBuilder
+            ?.call(context, day, focusedDay) ??
         (isOutside
             ? builders.outsideBuilder?.call(context, day, focusedDay)
             : (isToday

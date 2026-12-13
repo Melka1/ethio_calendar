@@ -58,7 +58,8 @@ void main() {
     expect(tester.widget<Text>(find.text('7')).style?.color, holidayRed);
     expect(tester.widget<Text>(find.text('19')).style?.color, holidayRed);
     expect(tester.widget<Text>(find.text('8')).style?.color, isNot(holidayRed));
-    expect(tester.widget<Text>(find.text('20')).style?.color, isNot(holidayRed));
+    expect(
+        tester.widget<Text>(find.text('20')).style?.color, isNot(holidayRed));
   });
 
   testWidgets('selection outranks holiday styling', (tester) async {
@@ -108,7 +109,8 @@ void main() {
         holidays: EthiopianHolidays.statutory,
         calendarBuilders: CalendarBuilders(
           holidayBuilder: (context, day, focusedDay, holidays) => Text(
-            holidays.single.name(EthioCalendarScope.of(context).l10n.languageCode),
+            holidays.single
+                .name(EthioCalendarScope.of(context).l10n.languageCode),
           ),
         ),
       ),

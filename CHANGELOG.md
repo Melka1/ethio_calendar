@@ -1,0 +1,78 @@
+# Changelog
+
+## 0.1.1
+
+- **Holidays.** An extensible rule engine (`HolidayRule` sealed hierarchy:
+  `FixedGregorian`, `FixedEthiopian`, `EthiopianMovableFeast`, `FixedHijri`,
+  `NthWeekdayOfMonth`, and `CustomRule` as an escape hatch) with a per-year
+  cached resolver (`HolidayCalendar`), plus Ethiopia's dataset as set by
+  Proclamation No. 1334/2024 (`EthiopianHolidays.statutory` /
+  `.observances` / `.all`). Rules resolve to a *list* of dates per Gregorian
+  year, which is what handles an Ethiopian year straddling two Gregorian ones
+  and a Hijri date falling twice in one. `Holiday.isWorkFree` is separate from
+  `HolidayCategory`, because the proclamation names memorial holidays that
+  institutions stay open on — Ginbot 20 ships as a non-working national
+  holiday. Holiday identity is a stable non-localized id, so overriding or
+  suppressing one survives translation.
+- `BahireHasab` computes Fasika and the Ethiopian Orthodox movable feasts
+  (`MovableFeast`); `HijriDate` does tabular Hijri conversion.
+  `EthiopianIslamicDates` ships observed Eid dates for 2020–2026 and falls
+  back to a flagged tabular estimate outside that range, since Ethiopia's Eids
+  are set by crescent sighting.
+- `SharedObservances.all`: non-statutory days observed across the region, for
+  hosts that want them alongside or instead of the statutory set.
+- `MonthCalendar` renders holidays via `CalendarStyle.holidayTextStyle` /
+  `holidayDecoration` and a `CalendarBuilders.holidayBuilder` that receives the
+  holidays themselves (`HolidayDayBuilder`), so a cell can show their names
+  without a second lookup. All of it is opt-in and unstyled by default.
+  Amharic holiday names are sourced but not yet native-reviewed.
+- `CalendarL10n.languageCode`: holiday names are keyed by language on each
+  `Holiday` rather than held on `CalendarL10n`, so adding a holiday does not
+  force every custom locale to be updated. Defaults to `en`, so an existing
+  custom locale keeps working and falls back to English holiday names until it
+  declares its code.
+- Fix: `CalendarSelector` overflowed its row in Afaan Oromoo. The label is now
+  `Expanded`, taking what the dropdown (which sizes to its widest option)
+  leaves rather than its natural width.
+- Docs: README screenshots and a pub.dev screenshot gallery.
+
+## 0.1.0
+
+Initial extraction from the church app.
+
+- `EthiopianDate`: pure-Dart Gregorian ↔ Ethiopian (Amete Mihret) conversion
+  via the Julian Day Number. **Fixes a one-day offset present in the original
+  app code** (epoch 1723857 → 1723856): the extracted conversion now matches
+  the reference `abushakir` package with zero mismatches across 1900–2100
+  (e.g. 2024-09-11 is Meskerem 1, 2017 — Ethiopian New Year — not Pagumē 5,
+  2016).
+- `AppDate`: calendar- and locale-aware formatting plus month arithmetic
+  (13 months per Ethiopian year), driven by `AppDate.calendar` and
+  `AppDate.l10n`.
+- `CalendarL10n`: const month/weekday/relative-word strings with built-in
+  English, Amharic, and Afaan Oromoo; hosts can construct their own.
+- Widgets, decoupled from the original app's state management:
+  `MonthCalendar` (see below), `WeekLongCalendar` + `DayButton` (horizontal
+  day strip with auto-scroll), `MonthSelector` (◀ month ▶ stepper), and
+  `CalendarSelector` (calendar-system dropdown).
+- `MonthCalendar` is customizable following `table_calendar`'s model (same
+  class names and priority semantics): `CalendarStyle` / `HeaderStyle` /
+  `DaysOfWeekStyle` for styling, `CalendarBuilders` for replacing pieces
+  outright, `startingDayOfWeek`, and `weekendDays`. Unlike `table_calendar`,
+  style fields default to null meaning "derive from `ThemeData`", so the
+  original theme-adaptive look is preserved when unstyled.
+- `MonthCalendar` pages are swipeable (ported from the church app's redesign):
+  a page is a month when expanded and a two-week slice when collapsed, pages
+  follow the finger with page-view physics, ◀ / ▶ animate through the same
+  pages, and the grid height eases between five- and six-week months. Also
+  fixes a bug still present in the church app's version: feeding the page
+  turn back in as `focusedDate` mid-drag no longer starts an animation that
+  snatches the page out from under the finger.
+- `EthioCalendarConfig` + `EthioCalendarScope`: the configuration is
+  injectable per subtree via an `InheritedWidget`; widgets fall back to the
+  global `AppDate.config`, so the static `AppDate` API is unchanged.
+- `GeezNumerals.format` and the `geezDayNumbers` config option: day numbers
+  in the widgets can render as ፩ ፲ ፴ instead of Arabic digits.
+- Tigrinya locale (`CalendarL10n.ti`) — pending native-speaker review.
+- `example/`: app demonstrating live calendar/language switching, the Ge'ez
+  option, and side-by-side scopes.

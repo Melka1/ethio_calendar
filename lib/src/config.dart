@@ -103,8 +103,7 @@ class EthioCalendarConfig {
       '${_monthShort(date)} ${_dayOfMonth(date)}';
 
   /// Long month and day, no year. e.g. "August 9" / "ነሐሴ 3".
-  String monthDay(DateTime date) =>
-      '${_monthLong(date)} ${_dayOfMonth(date)}';
+  String monthDay(DateTime date) => '${_monthLong(date)} ${_dayOfMonth(date)}';
 
   /// Long month and year. e.g. "August 2024" / "ነሐሴ 2016".
   String monthYear(DateTime date) => '${_monthLong(date)} ${_year(date)}';

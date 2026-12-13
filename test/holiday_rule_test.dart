@@ -10,8 +10,7 @@ void main() {
       }
     });
 
-    test('drops a date that does not exist rather than rolling it forward',
-        () {
+    test('drops a date that does not exist rather than rolling it forward', () {
       // DateTime(2025, 2, 29) silently becomes 1 March. A holiday must not
       // move to a day it does not fall on.
       const leapDay = FixedGregorian(2, 29);

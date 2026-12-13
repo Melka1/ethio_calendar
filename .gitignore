@@ -15,9 +15,6 @@ pubspec.lock
 # macOS
 .DS_Store
 
-# Kept local, not pushed to the remote repo
-CHANGELOG.md
-README.md
-
-# Local-only scratch app for eyeballing the widgets
-trial/
+# Local-only demo app ("Dual Calendar"), released on its own as an APK rather
+# than as part of this package.
+dual_calendar/

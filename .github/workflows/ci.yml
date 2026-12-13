@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Flutter ${{ matrix.flutter }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 3.24.0 is the floor pubspec.yaml advertises (flutter: '>=3.24.0');
+        # testing it is what keeps that constraint honest.
+        flutter: ['3.24.0', 'stable']
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ matrix.flutter == 'stable' && '' || matrix.flutter }}
+          cache: true
+
+      - run: flutter pub get
+
+      # `flutter analyze` at the root also analyzes example/, which only
+      # resolves once its own dependencies are fetched.
+      - run: flutter pub get
+        working-directory: example
+
+      # Formatting output can differ slightly between Dart releases, so only
+      # one toolchain is the source of truth for it.
+      - name: Check formatting
+        if: matrix.flutter == 'stable'
+        run: dart format --output=none --set-exit-if-changed lib test example/lib
+
+      - run: flutter analyze --fatal-infos
+
+      - run: flutter test
+
+      # Catches a broken .pubignore, a missing README/CHANGELOG or a malformed
+      # screenshots: block before it reaches pub.dev rather than after.
+      - name: Publish dry run
+        if: matrix.flutter == 'stable'
+        run: flutter pub publish --dry-run

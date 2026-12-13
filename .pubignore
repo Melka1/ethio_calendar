@@ -1,12 +1,9 @@
-# Rules for `dart pub publish` — pub uses this instead of .gitignore.
-#
-# README.md and CHANGELOG.md are omitted here on purpose: they are git-ignored
-# (kept out of the remote repo) but must ship in the published package, which
-# pub.dev requires. Everything git-ignored that should also stay out of the
-# package is repeated below.
+# Rules for `dart pub publish` — pub uses this instead of .gitignore, so
+# everything git-ignored that should also stay out of the package is repeated
+# below, plus repo-only material such as docs/.
 
 docs/
-trial/
+dual_calendar/
 .dart_tool/
 build/
 .flutter-plugins

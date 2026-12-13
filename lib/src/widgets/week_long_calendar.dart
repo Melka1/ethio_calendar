@@ -61,7 +61,8 @@ class _WeekLongCalendarState extends State<WeekLongCalendar> {
     if (!mounted || !_controller.hasClients) return;
     final cal = EthioCalendarScope.of(context);
     final index = cal.dayOfMonth(widget.selectedDate) - 1;
-    final target = index * _itemExtent - (widget.width - _itemExtent) * _alignment;
+    final target =
+        index * _itemExtent - (widget.width - _itemExtent) * _alignment;
     _controller.animateTo(
       target.clamp(0.0, _controller.position.maxScrollExtent),
       duration: const Duration(milliseconds: 350),

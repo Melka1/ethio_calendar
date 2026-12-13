@@ -89,8 +89,7 @@ class _ExampleAppState extends State<ExampleApp> {
               firstDate: DateTime(2020),
               lastDate: DateTime(2030),
               onDaySelected: (day) => setState(() => _selected = day),
-              onFocusedDateChanged: (month) =>
-                  setState(() => _focused = month),
+              onFocusedDateChanged: (month) => setState(() => _focused = month),
               eventCountForDay: (day) => day.day % 7 == 0 ? 2 : 0,
             ),
             const Divider(),
