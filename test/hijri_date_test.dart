@@ -131,6 +131,49 @@ void main() {
     });
   });
 
+  group('observed-date tables are complete up to their review date', () {
+    // Deliberately independent of DateTime.now(): CI must not start failing
+    // on its own. The reminder is the release step of bumping
+    // reviewedThrough, after which these tests name every missing date.
+    final reviewed = EthiopianIslamicDates.reviewedThrough;
+    const tables = {
+      'Eid al-Fitr': (FixedHijri(10, 1), EthiopianIslamicDates.eidAlFitr),
+      'Eid al-Adha': (FixedHijri(12, 10), EthiopianIslamicDates.eidAlAdha),
+      'Mawlid': (FixedHijri(3, 12), EthiopianIslamicDates.mawlid),
+    };
+    const firstYear = 2020;
+
+    test('every holiday that has passed is recorded', () {
+      tables.forEach((name, entry) {
+        final (rule, observed) = entry;
+        for (var year = firstYear; year <= reviewed.year; year++) {
+          for (final estimate in rule.datesIn(year)) {
+            // Tabular is at most a day late (pinned above), so a holiday
+            // whose estimate is more than a day before the review date has
+            // certainly happened, and must have been recorded.
+            if (estimate.isBefore(reviewed.subtract(const Duration(days: 1)))) {
+              expect(observed, contains(year),
+                  reason: '$name $year has passed (≈ $estimate) but is not in '
+                      'EthiopianIslamicDates — add the observed date');
+            }
+          }
+        }
+      });
+    });
+
+    test('nothing after the review date is recorded as observed', () {
+      tables.forEach((name, entry) {
+        entry.$2.forEach((year, monthDay) {
+          final date = DateTime(year, monthDay.$1, monthDay.$2);
+          expect(date.isAfter(reviewed), isFalse,
+              reason: '$name $year ($date) is after reviewedThrough: either '
+                  'it is a prediction, which does not belong in the table, or '
+                  'reviewedThrough needs bumping');
+        });
+      });
+    });
+  });
+
   group('end to end', () {
     test('resolves an Eid, flagging the computed years', () {
       const eidAlAdha = Holiday(

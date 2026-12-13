@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- **Islamic holiday data.** Mawlid 2026 (25 August) is now an observed date
+  rather than an estimate. The four entries that rested only on aggregator
+  sites (Eid al-Adha 2020, Mawlid 2020–2022) are now backed by Ethiopian
+  reporting (ENA, Fana), with no date changes.
+- `EthiopianIslamicDates.reviewedThrough`: the date the observed tables were
+  last checked. Years after it are estimated for every Islamic holiday. A test
+  now fails if a holiday before that date is missing from the tables, or if a
+  date after it was entered as observed.
+- Docs: a Holidays section in the README, and a corrected file tree.
+- CI: format, analyze, test and publish dry-run on Flutter 3.24.0 and stable.
+
 ## 0.1.1
 
 - **Holidays.** An extensible rule engine (`HolidayRule` sealed hierarchy:

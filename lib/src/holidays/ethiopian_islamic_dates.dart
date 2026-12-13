@@ -22,7 +22,22 @@
 /// twice would only invite the two disagreeing. Years absent from these maps
 /// fall back to tabular computation and are flagged estimated. Extend them as
 /// dates are announced.
+///
+/// **Only past dates belong here.** A year is added once the holiday has
+/// actually been observed and reported, never in advance from a predicted
+/// calendar — a future "confirmed" date would clear `Holiday.isEstimated` on
+/// what is still a guess.
 abstract final class EthiopianIslamicDates {
+  /// The day these tables were last checked against Ethiopian reporting.
+  ///
+  /// Every holiday that fell before this date is in the tables, and none after
+  /// it is; a test enforces both. Review the tables and bump this as part of
+  /// every release, so the test can catch a holiday that was never added.
+  ///
+  /// Hosts can use it too: a year after this date is estimated for every
+  /// Islamic holiday, so a UI may want to say so.
+  static final DateTime reviewedThrough = DateTime(2026, 12, 13);
+
   /// Eid al-Fitr (1 Shawwal).
   static const Map<int, (int month, int day)> eidAlFitr = {
     2020: (5, 24),
@@ -43,7 +58,7 @@ abstract final class EthiopianIslamicDates {
   /// Religious observance runs four days; the dates here are day one, which is
   /// the statutory holiday.
   static const Map<int, (int month, int day)> eidAlAdha = {
-    2020: (7, 31), // corroborated only by an aggregator
+    2020: (7, 31),
     2021: (7, 20),
     2022: (7, 9),
     2023: (6, 28),
@@ -54,14 +69,12 @@ abstract final class EthiopianIslamicDates {
 
   /// Mawlid (12 Rabiʿ al-Awwal), the Sunni reckoning Ethiopia uses.
   static const Map<int, (int month, int day)> mawlid = {
-    2020: (10, 29), // corroborated only by an aggregator
-    2021: (10, 18), // ditto
-    2022: (10, 8), // ditto
+    2020: (10, 29),
+    2021: (10, 18),
+    2022: (10, 8), // Fana Broadcasting; ENA has no surviving report
     2023: (9, 27),
     2024: (9, 15),
     2025: (9, 4),
-    // 2026 is deliberately absent: it falls in late August 2026 and had not
-    // been announced when this table was written, so it is left to
-    // computation and flagged estimated rather than guessed at here.
+    2026: (8, 25), // Addis Media Network
   };
 }

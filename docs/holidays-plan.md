@@ -377,7 +377,7 @@ must not present a computed Islamic date as authoritative.
 | 1 | ~~Core model, sealed rules, `FixedGregorian` + `FixedEthiopian`, resolver + cache~~ **done** | Property tests over 1950-2100 |
 | 2 | ~~Fasika via Meeus-Julian + movable feasts~~ **done** | 21 vectors; Sunday invariant 1900-2100 |
 | 3 | ~~Hijri: announced-date table + tabular fallback + `isEstimated`~~ **done** | Deviation vs observed pinned at 0 or +1 |
-| 4 | ~~Ethiopian dataset per 1334/2024~~ **done**; `SharedObservances` still pending | Counts and dates pinned |
+| 4 | ~~Ethiopian dataset per 1334/2024~~ **done** (`SharedObservances` landed in Phase 7) | Counts and dates pinned |
 | 5 | ~~Localization~~ **done differently** — names live inline on `Holiday`; `CalendarL10n.languageCode` added to resolve them | — |
 | 6 | ~~Widget: styles, builder, resolution order~~ **done** | Holidays opt-in; defaults unchanged |
 | 7 | ~~Shared observances, README, CHANGELOG~~ **done** | Publish dry-run clean |
