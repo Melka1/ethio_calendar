@@ -34,6 +34,66 @@ void main() {
     });
   });
 
+  group('GeezNumerals.parse', () {
+    test('inverts format for every value up to 20,000', () {
+      for (var n = 1; n <= 20000; n++) {
+        expect(GeezNumerals.parse(GeezNumerals.format(n)), n);
+      }
+    });
+
+    test('inverts format across the full range', () {
+      for (final n in [
+        99999,
+        100000,
+        1010000,
+        1234567,
+        10000000,
+        99999999,
+      ]) {
+        expect(GeezNumerals.parse(GeezNumerals.format(n)), n, reason: '$n');
+      }
+    });
+
+    test('reads the examples from the docs', () {
+      expect(GeezNumerals.parse('፭'), 5);
+      expect(GeezNumerals.parse('፲፭'), 15);
+      expect(GeezNumerals.parse('፴'), 30);
+      expect(GeezNumerals.parse('፳፻፲፮'), 2016);
+      expect(GeezNumerals.parse('፪፼፳፭'), 20025);
+    });
+
+    test('tolerates an explicit leading one before ፻ or ፼', () {
+      expect(GeezNumerals.parse('፩፻'), 100);
+      expect(GeezNumerals.parse('፩፻፩'), 101);
+      expect(GeezNumerals.parse('፩፼'), 10000);
+      expect(GeezNumerals.parse('፼፩፻'), 10100);
+    });
+
+    test('rejects glyph orders format never produces', () {
+      for (final bad in [
+        '፭፲', // ones before tens
+        '፲፲', // two tens
+        '፭፭', // two ones
+        '፻፻', // two hundreds markers
+        '፼፼', // two ten-thousands markers
+        '፲፻፳፻', // hundreds marker twice in a group
+        '፩፩፻', // stray one
+      ]) {
+        expect(() => GeezNumerals.parse(bad), throwsFormatException,
+            reason: bad);
+        expect(GeezNumerals.tryParse(bad), isNull, reason: bad);
+      }
+    });
+
+    test('rejects anything that is not a Ge\'ez numeral', () {
+      for (final bad in ['', '12', '፭ ', 'ሀ', '፲a', '፲፭.']) {
+        expect(() => GeezNumerals.parse(bad), throwsFormatException,
+            reason: '"$bad"');
+        expect(GeezNumerals.tryParse(bad), isNull, reason: '"$bad"');
+      }
+    });
+  });
+
   group('geezDayNumbers config option', () {
     test('dayNumber switches to Ge\'ez numerals', () {
       const cal = EthioCalendarConfig(

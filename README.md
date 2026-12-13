@@ -34,6 +34,29 @@ setting.
   `2024-09-11 → 2017/01/01 (Meskerem 1, Ethiopian New Year)`,
   `2000-01-01 → 1992/04/22 (Tahsas 22)`.
 
+`EthiopianDate` is a value type, so it can be compared, sorted, stored and
+used for day arithmetic without first converting it to a `DateTime`:
+
+```dart
+final today = EthiopianDate.fromGregorian(DateTime.now());
+final newYear = EthiopianDate(today.year + 1, 1, 1);
+
+today == EthiopianDate(2018, 11, 5); // equality by year, month and day
+today.isBefore(newYear);            // also Comparable, so lists sort
+today.add(30);                      // crosses months, Pagumē and years
+today.weekday;                      // 1 = Monday … 7 = Sunday, as DateTime
+today.dayOfYear;                    // 1–365 (366 in a leap year)
+today.toDateTime();                 // back to Gregorian
+
+today.toString();                       // "2018-11-05"
+EthiopianDate.parse('2018-11-05');      // throws FormatException if invalid
+EthiopianDate.tryParse('2018-13-06');   // null: no Pagumē 6 in 2018
+```
+
+`parse` checks that the day exists: month 1–13, day 1–30, and Pagumē 6 only
+in a leap year. The `EthiopianDate(y, m, d)` constructor does not check, so use
+`tryParse` for input you haven't validated.
+
 ### 2. Calendar- and locale-aware formatting (`AppDate`)
 
 One static API the whole app uses for dates. It reads the **active calendar
@@ -112,8 +135,11 @@ code via `CalendarL10n.forLocale('am')`. Assign the active instance to
 constructing one `CalendarL10n`.
 
 Day numbers can optionally render in **Ge'ez numerals** (፩ ፲ ፴) via
-`EthioCalendarConfig(geezDayNumbers: true)`; `GeezNumerals.format(2016)`
-(→ ፳፻፲፮) is also exported on its own.
+`EthioCalendarConfig(geezDayNumbers: true)`. `GeezNumerals` is also usable on
+its own, in both directions: `GeezNumerals.format(2016)` gives ፳፻፲፮, and
+`GeezNumerals.parse('፳፻፲፮')` gives 2016. `parse` accepts the standard form,
+plus an explicit leading one (፩፻), and throws a `FormatException` on anything
+else. `tryParse` returns null instead.
 
 ### 5. Runtime switching
 
@@ -143,6 +169,17 @@ EthioCalendarScope(
   child: MonthCalendar(...),
 )
 ```
+
+**Which one to use.** `AppDate` is a convenience for app code: one global,
+mutable setting that everything reads. `EthioCalendarScope` is the one that
+composes. Prefer the scope in:
+
+- **Library and package code**, which shouldn't depend on, or change, a global
+  that the host app owns.
+- **Screens that show both calendars at once.** One global can only hold one
+  calendar.
+- **Tests.** A test that sets `AppDate.config` and doesn't reset it changes
+  the results of every test that runs after it.
 
 ### 7. Holidays (`HolidayCalendar` / `EthiopianHolidays`)
 

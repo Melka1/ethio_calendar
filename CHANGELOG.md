@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **`EthiopianDate` is now a full value type:** `==` / `hashCode`,
+  `Comparable` with `isBefore` / `isAfter`, `add` / `subtract` in days,
+  `weekday` (numbered as `DateTime.weekday`), `dayOfYear`, `toDateTime()`,
+  and a `yyyy-MM-dd` `toString()`.
+- `EthiopianDate.parse` / `tryParse` read `yyyy-MM-dd` and reject days that
+  don't exist, such as Pagumē 6 in a common year.
+- `GeezNumerals.parse` / `tryParse`, the inverse of `format`.
+- Docs: when to use `AppDate` and when to use `EthioCalendarScope`.
 - **Islamic holiday data.** Mawlid 2026 (25 August) is now an observed date
   rather than an estimate. The four entries that rested only on aggregator
   sites (Eid al-Adha 2020, Mawlid 2020–2022) are now backed by Ethiopian
