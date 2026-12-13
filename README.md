@@ -265,7 +265,11 @@ back to a tabular Hijri calculation, and the holiday is marked
 
 ```
 lib/
-├── ethio_greg_dual_calendar.dart  # public exports — the one import you need
+├── ethio_greg_dual_calendar.dart  # everything: the four below
+├── conversion.dart        # EthiopianDate, GeezNumerals, CalendarSystem
+├── formatting.dart        # + AppDate, EthioCalendarConfig, CalendarL10n
+├── holidays.dart          # holiday engine and Ethiopia's dataset
+├── widgets.dart           # + widgets, styling, EthioCalendarScope
 └── src/
     ├── ethiopian_date.dart    # pure conversion math (JDN ↔ Ethiopian)
     ├── julian_day.dart        # Julian Day Number helpers
@@ -294,9 +298,28 @@ lib/
         └── calendar_selector.dart  # settings dropdown
 ```
 
-Layering rule: **conversion math → formatting API → widgets**, each layer usable
-on its own. You can use `EthiopianDate` alone in a backend, `AppDate` without
-the widgets, or the widgets as a drop-in UI.
+Layering rule: **conversion math → formatting API → widgets**, with holidays
+alongside. Each layer is its own import:
+
+```dart
+import 'package:ethio_greg_dual_calendar/ethio_greg_dual_calendar.dart'; // all
+import 'package:ethio_greg_dual_calendar/conversion.dart'; // dates, numerals
+import 'package:ethio_greg_dual_calendar/formatting.dart'; // + AppDate, l10n
+import 'package:ethio_greg_dual_calendar/holidays.dart';   // holidays
+import 'package:ethio_greg_dual_calendar/widgets.dart';    // + widgets
+```
+
+`conversion`, `formatting` and `holidays` are pure Dart: nothing in them
+imports Flutter, and a test enforces that. That makes it clear what a layer
+depends on, and keeps business logic that only needs dates free of UI code.
+
+Two things these imports don't do:
+
+- **They don't make the app smaller.** Release builds already drop any class
+  your code doesn't use, whichever file you import.
+- **They don't remove the Flutter dependency.** The package as a whole still
+  depends on Flutter, so a server or command-line program written in pure Dart
+  can't add it yet.
 
 ## Quick start
 
