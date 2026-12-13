@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
+
+Nothing was removed or renamed, so code written against 0.1.x keeps
+compiling. One behavior changed: `EthiopianDate` now compares by value and
+prints as `yyyy-MM-dd`. In 0.1.x two equal dates were different objects, so a
+`Set` or `Map` that held them will now treat equal dates as one.
+
+**Dates and numerals**
 
 - **`EthiopianDate` is now a full value type:** `==` / `hashCode`,
   `Comparable` with `isBefore` / `isAfter`, `add` / `subtract` in days,
@@ -9,17 +16,37 @@
 - `EthiopianDate.parse` / `tryParse` read `yyyy-MM-dd` and reject days that
   don't exist, such as Pagumē 6 in a common year.
 - `GeezNumerals.parse` / `tryParse`, the inverse of `format`.
-- Docs: when to use `AppDate` and when to use `EthioCalendarScope`.
-- **Islamic holiday data.** Mawlid 2026 (25 August) is now an observed date
-  rather than an estimate. The four entries that rested only on aggregator
-  sites (Eid al-Adha 2020, Mawlid 2020–2022) are now backed by Ethiopian
-  reporting (ENA, Fana), with no date changes.
+
+**Imports by layer**
+
+- Four focused imports alongside the existing one: `conversion.dart`,
+  `formatting.dart`, `holidays.dart` and `widgets.dart`. The first three are
+  pure Dart, and a test keeps them free of Flutter. `ethio_greg_dual_calendar.dart`
+  still exports everything, so existing imports are unaffected. These imports
+  make dependencies clearer. They don't change app size, which tree-shaking
+  already handles.
+
+**Holiday data**
+
+- Mawlid 2026 (25 August) is now an observed date rather than an estimate.
+  The four entries that rested only on aggregator sites (Eid al-Adha 2020,
+  Mawlid 2020–2022) are now backed by Ethiopian reporting (ENA, Fana), with
+  no date changes.
 - `EthiopianIslamicDates.reviewedThrough`: the date the observed tables were
   last checked. Years after it are estimated for every Islamic holiday. A test
   now fails if a holiday before that date is missing from the tables, or if a
   date after it was entered as observed.
-- Docs: a Holidays section in the README, and a corrected file tree.
-- CI: format, analyze, test and publish dry-run on Flutter 3.24.0 and stable.
+
+**Docs and tooling**
+
+- README: a Holidays section, usage for the new date and numeral API, when to
+  use `AppDate` and when to use `EthioCalendarScope`, and a corrected file
+  tree (it named a non-existent `ethio_calendar.dart`).
+- pubspec: `topics`, `issue_tracker` and `platforms`.
+- CI: format, analyze, tests and a publish dry run on Flutter 3.24.0 (the
+  supported minimum) and the latest stable. Tests grew from 130 to 205,
+  covering `WeekLongCalendar`, `DayButton`, `MonthSelector`, every built-in
+  locale, and config equality.
 
 ## 0.1.1
 
