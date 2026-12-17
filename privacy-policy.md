@@ -3,6 +3,7 @@ title: Dual Calendar privacy policy
 permalink: /privacy-policy/
 ---
 
+# Dual Calendar privacy policy
 
 Effective from version 2.1.0.
 
