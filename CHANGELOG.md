@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+**Translations**
+
+- **Afaan Oromoo:** Gregorian months now use the Oromo month names, the same
+  ones as the Ethiopian months (Amajjii … Muddee) instead of English loanwords
+  such as "Diseembera". Thursday is spelled "Kamisa".
+- **Amharic:** the Gregorian calendar option reads "ጎርጎሮሳውያን".
+- **Tigrinya:** Gregorian months use the Tigrinya month names (ጥሪ … ታሕሳስ)
+  instead of English loanwords.
+
 ## 0.2.0
 
 Nothing was removed or renamed, so code written against 0.1.x keeps
